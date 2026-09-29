@@ -4,6 +4,9 @@ class AppColors {
   /// Main Color - Dark Green
   static const Color mainGreen = Color(0xFF106A39);
 
+  /// Main Color - Dark Green (Hover: +25% Black)
+  static const Color mainGreenHover = Color(0xFF0C4F2B);
+
   /// Secondary Color - Mid Green
   static const Color midGreen = Color(0xFF5C9348);
 
