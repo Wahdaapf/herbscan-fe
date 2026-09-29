@@ -1,0 +1,39 @@
+lib/
+│
+├── main.dart
+│
+├── app/                         ← APP CONFIGURATION
+│   ├── app.dart
+│   └── router.dart              ← GoRouter
+│
+├── core/                        ← INFRASTRUCTURE
+│   ├── constants/
+│   ├── network/
+│   │   └── dio_client.dart      ← Dio → Flask
+│   ├── storage/
+│   │   └── local_storage.dart   ← SharedPreferences
+│   └── theme/
+│
+├── features/                    ← FITUR / PAGE
+│   ├── splash/
+│   │   ├── presentation/
+│   │   │   └── splash_page.dart
+│   │   └── providers/           ← Riverpod
+│   │       └── splash_provider.dart
+│   │
+│   ├── onboarding/
+│   │   ├── presentation/
+│   │   │   └── onboarding_page.dart
+│   │   └── providers/           ← Riverpod
+│   │       └── onboarding_provider.dart
+│   │
+│   └── dashboard/
+│       └── presentation/
+│           └── dashboard_page.dart
+│
+└── shared/                      ← REUSABLE COMPONENTS
+    └── components/
+        ├── colors/
+        │   └── app_colors.dart
+        └── buttons/
+            └── app_button.dart
