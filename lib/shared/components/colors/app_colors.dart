@@ -1,7 +1,30 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Tambahkan warna app kamu di sini
-  static const Color primary = Color(0xFF4CAF50);
-  static const Color background = Color(0xFFF5F5F5);
+  /// Main Color - Dark Green
+  static const Color mainGreen = Color(0xFF106A39);
+
+  /// Secondary Color - Mid Green
+  static const Color midGreen = Color(0xFF5C9348);
+
+  /// Third Color - Light Green
+  static const Color lightGreen = Color(0xFF8FC640);
+
+  /// Mix Color - Dark Tosca
+  static const Color darkTosca = Color(0xFF005361);
+
+  /// Black
+  static const Color black = Color(0xFF010101);
+
+  /// Accent - Green
+  static const Color accentGreen = Color(0xFFEAFFCB);
+
+  /// Body Text Color
+  static const Color bodyText = Color(0xFF3F4940);
+
+  /// Light Gray
+  static const Color lightGray = Color(0xFFF0F0F0);
+
+  /// White
+  static const Color white = Color(0xFFF8FAFC);
 }
