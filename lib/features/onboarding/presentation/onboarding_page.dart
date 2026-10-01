@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:herbscan/shared/components/colors/app_colors.dart';
+import 'package:herbscan/shared/components/buttons/app_button.dart';
 
 // -- Data ----------------------------------------------------------------------
 
@@ -38,12 +40,6 @@ const List<OnboardingStep> _steps = [
   ),
 ];
 
-// -- Colors --------------------------------------------------------------------
-
-const _green = Color(0xFF2B9A52);
-const _greenLight = Color(0xFF3DBE6A);
-const _black = Color(0xFF000000);
-
 // -- Page ----------------------------------------------------------------------
 
 class OnboardingPage extends StatefulWidget {
@@ -60,10 +56,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+      ),
+    );
   }
 
   @override
@@ -90,7 +88,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _black,
+      backgroundColor: Colors.white,
       body: Stack(
         children: [
           // -- PageView -----------------------------------------------
@@ -136,7 +134,7 @@ class _OnboardingSlide extends StatelessWidget {
           fit: BoxFit.cover,
           alignment: Alignment.topCenter,
           errorBuilder: (_, __, ___) => Container(
-            color: const Color(0xFF143D26),
+            color: AppColors.mainGreen,
             child: const Center(
               child: Icon(Icons.eco_rounded, size: 100, color: Colors.white24),
             ),
@@ -149,13 +147,13 @@ class _OnboardingSlide extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: [0.0, 0.30, 0.58, 0.80, 1.0],
+              stops: [0.0, 0.45, 0.70, 0.85, 1.0],
               colors: [
-                Color(0x00000000),
-                Color(0x00000000),
-                Color(0xBB000000),
-                Color(0xF0000000),
-                Color(0xFF000000),
+                Color(0x00FFFFFF),
+                Color(0x00FFFFFF),
+                Color(0xCCFFFFFF),
+                Color(0xF5FFFFFF),
+                Color(0xFFFFFFFF),
               ],
             ),
           ),
@@ -165,7 +163,7 @@ class _OnboardingSlide extends StatelessWidget {
         Positioned(
           left: 26,
           right: 26,
-          bottom: 210,
+          bottom: 130,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -173,7 +171,7 @@ class _OnboardingSlide extends StatelessWidget {
                 step.title,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
-                  color: Colors.white,
+                  color: AppColors.black,
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   height: 1.22,
@@ -185,7 +183,7 @@ class _OnboardingSlide extends StatelessWidget {
                 step.description,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
-                  color: Color(0xB3FFFFFF),
+                  color: AppColors.bodyText,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   height: 1.65,
@@ -214,11 +212,10 @@ class _BottomPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLast = currentPage == totalPages - 1;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Container(
-      color: _black,
+      color: Colors.white,
       padding: EdgeInsets.fromLTRB(26, 18, 26, 20 + bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -231,12 +228,14 @@ class _BottomPanel extends StatelessWidget {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 350),
                 curve: Curves.easeInOut,
-                margin: const EdgeInsets.symmetric(horizontal: 3.5),
-                width: active ? 22 : 7,
-                height: 7,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: 8,
+                height: 8,
                 decoration: BoxDecoration(
-                  color: active ? _greenLight : const Color(0x47FFFFFF),
-                  borderRadius: BorderRadius.circular(4),
+                  color: active
+                      ? AppColors.onboardingDotActive
+                      : AppColors.onboardingDotInactive,
+                  shape: BoxShape.circle,
                 ),
               );
             }),
@@ -245,47 +244,7 @@ class _BottomPanel extends StatelessWidget {
           const SizedBox(height: 22),
 
           // -- CTA button -----------------------------------------
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [_green, _greenLight],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: [
-                  BoxShadow(
-                    color: _green.withOpacity(0.45),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: ElevatedButton(
-                onPressed: onNext,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(32),
-                  ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  isLast ? 'Mulai Sekarang!' : 'Mulai Sekarang!',
-                  style: GoogleFonts.inter(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          AppButton(label: 'Mulai Sekarang!', onPressed: onNext),
         ],
       ),
     );
