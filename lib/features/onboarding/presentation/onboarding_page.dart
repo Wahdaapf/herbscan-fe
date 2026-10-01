@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -52,6 +53,7 @@ class OnboardingPage extends StatefulWidget {
 class _OnboardingPageState extends State<OnboardingPage> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
+  Timer? _autoScrollTimer;
 
   @override
   void initState() {
@@ -62,10 +64,21 @@ class _OnboardingPageState extends State<OnboardingPage> {
         statusBarIconBrightness: Brightness.dark,
       ),
     );
+
+    // Auto-scroll setiap 2 detik
+    _autoScrollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      final next = (_currentPage + 1) % _steps.length;
+      _pageController.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeInOutCubic,
+      );
+    });
   }
 
   @override
   void dispose() {
+    _autoScrollTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
@@ -74,15 +87,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     setState(() => _currentPage = index);
   }
 
-  void _onNext() {
-    if (_currentPage < _steps.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 450),
-        curve: Curves.easeInOutCubic,
-      );
-    } else {
-      context.go('/dashboard');
-    }
+  void _onButtonPressed() {
+    context.go('/dashboard');
   }
 
   @override
@@ -107,7 +113,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             child: _BottomPanel(
               currentPage: _currentPage,
               totalPages: _steps.length,
-              onNext: _onNext,
+              onNext: _onButtonPressed,
             ),
           ),
         ],
@@ -147,7 +153,7 @@ class _OnboardingSlide extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: [0.0, 0.45, 0.70, 0.85, 1.0],
+              stops: [0.0, 0.35, 0.60, 0.75, 1.0],
               colors: [
                 Color(0x00FFFFFF),
                 Color(0x00FFFFFF),
@@ -163,7 +169,7 @@ class _OnboardingSlide extends StatelessWidget {
         Positioned(
           left: 26,
           right: 26,
-          bottom: 130,
+          bottom: 175,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -216,7 +222,7 @@ class _BottomPanel extends StatelessWidget {
 
     return Container(
       color: Colors.white,
-      padding: EdgeInsets.fromLTRB(26, 18, 26, 20 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(26, 18, 26, 32 + bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
