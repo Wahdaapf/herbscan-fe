@@ -30,4 +30,10 @@ class AppColors {
 
   /// White
   static const Color white = Color(0xFFF8FAFC);
+
+  /// Onboarding - Dot Indicator Active (abu tua)
+  static const Color onboardingDotActive = Color(0xFF555555);
+
+  /// Onboarding - Dot Indicator Inactive (abu muda)
+  static const Color onboardingDotInactive = Color(0xFFCCCCCC);
 }
