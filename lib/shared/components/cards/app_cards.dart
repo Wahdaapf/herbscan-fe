@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../colors/app_colors.dart';
+import '../typography/app_typography.dart';
 
 // =============================================================================
 // APP CARDS - Kumpulan Komponen Card Reusable (Tipe 1 - 4)
@@ -198,7 +198,7 @@ class AppCard1 extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontWeight: FontWeight.w700,
                         fontSize: 13.5,
                         color: AppColors.black,
@@ -211,7 +211,7 @@ class AppCard1 extends StatelessWidget {
                         subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
+                        style: AppTypography.plusJakartaSans(
                           fontStyle: FontStyle.italic,
                           fontSize: 10.5,
                           color: AppColors.bodyText.withValues(alpha: 0.8),
@@ -329,7 +329,7 @@ class AppCard2 extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontWeight: FontWeight.w700,
                         fontSize: 14.5,
                         color: AppColors.black,
@@ -341,7 +341,7 @@ class AppCard2 extends StatelessWidget {
                       description,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontWeight: FontWeight.w400,
                         fontSize: 11.5,
                         color: const Color(0xFF64748B),
@@ -362,7 +362,7 @@ class AppCard2 extends StatelessWidget {
                           child: authorAvatarUrl == null
                               ? Text(
                                   authorInitials,
-                                  style: GoogleFonts.inter(
+                                  style: AppTypography.plusJakartaSans(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 11.5,
                                     color: Colors.white,
@@ -379,7 +379,7 @@ class AppCard2 extends StatelessWidget {
                                 authorName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.inter(
+                                style: AppTypography.plusJakartaSans(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 12,
                                   color: AppColors.black,
@@ -399,7 +399,7 @@ class AppCard2 extends StatelessWidget {
                                   const SizedBox(width: 5),
                                   Text(
                                     timeAgo,
-                                    style: GoogleFonts.inter(
+                                    style: AppTypography.plusJakartaSans(
                                       fontWeight: FontWeight.w400,
                                       fontSize: 11,
                                       color: const Color(0xFF64748B),
@@ -498,7 +498,7 @@ class AppCard3 extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                         color: AppColors.black,
@@ -510,7 +510,7 @@ class AppCard3 extends StatelessWidget {
                         subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
+                        style: AppTypography.plusJakartaSans(
                           fontStyle: FontStyle.italic,
                           fontSize: 11,
                           color: const Color(0xFF64748B),
@@ -671,7 +671,7 @@ class AppCard4 extends StatelessWidget {
                               ),
                               child: Text(
                                 category,
-                                style: GoogleFonts.inter(
+                                style: AppTypography.plusJakartaSans(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.mainGreenHover,
@@ -692,7 +692,7 @@ class AppCard4 extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Text(
                                   timeAgo,
-                                  style: GoogleFonts.inter(
+                                  style: AppTypography.plusJakartaSans(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w400,
                                     color: const Color(0xFF64748B),
@@ -727,7 +727,7 @@ class AppCard4 extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                         color: AppColors.black,
@@ -741,7 +741,7 @@ class AppCard4 extends StatelessWidget {
                       authorName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontWeight: FontWeight.w400,
                         fontSize: 11,
                         color: const Color(0xFF64748B),
@@ -853,7 +853,7 @@ Widget _buildTagPill(String tag) {
     ),
     child: Text(
       tag,
-      style: GoogleFonts.inter(
+      style: AppTypography.plusJakartaSans(
         fontSize: 9,
         fontWeight: FontWeight.w500,
         color: const Color(0xFF4A7298),

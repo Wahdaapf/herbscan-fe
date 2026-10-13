@@ -4,6 +4,7 @@ import '../features/splash/presentation/splash_page.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
 import '../features/katalog/presentation/katalog_page.dart';
+import '../features/bookmark/presentation/bookmark_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -24,6 +25,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/katalog',
         builder: (context, state) => const KatalogPage(),
+      ),
+      GoRoute(
+        path: '/bookmark',
+        builder: (context, state) => const BookmarkPage(),
       ),
     ],
   );

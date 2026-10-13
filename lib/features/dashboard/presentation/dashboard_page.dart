@@ -70,6 +70,8 @@ class _DashboardPageState extends State<DashboardPage> {
                   setState(() => _selectedNavIndex = index);
                   if (index == 1) {
                     context.go('/katalog');
+                  } else if (index == 3) {
+                    context.go('/bookmark');
                   }
                 },
                 onScanTap: () {

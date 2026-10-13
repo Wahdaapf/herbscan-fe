@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:herbscan/shared/components/typography/app_typography.dart';
 import 'package:herbscan/features/katalog/models/herb_item.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
@@ -114,7 +114,7 @@ class _KatalogPageState extends State<KatalogPage> {
                       child: Text(
                         'Katalog Daun Herbal',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
+                        style: AppTypography.plusJakartaSans(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           color: AppColors.black,
@@ -163,7 +163,7 @@ class _KatalogPageState extends State<KatalogPage> {
                         child: Center(
                           child: Text(
                             'Tidak ada tanaman herbal ditemukan.',
-                            style: GoogleFonts.inter(
+                            style: AppTypography.plusJakartaSans(
                               fontSize: 14,
                               color: AppColors.bodyText,
                             ),
@@ -213,6 +213,8 @@ class _KatalogPageState extends State<KatalogPage> {
                 onTap: (index) {
                   if (index == 0) {
                     context.go('/dashboard');
+                  } else if (index == 3) {
+                    context.go('/bookmark');
                   }
                 },
               ),
@@ -255,7 +257,7 @@ class _KatalogPageState extends State<KatalogPage> {
               child: Center(
                 child: Text(
                   category,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     color: isSelected ? AppColors.white : const Color(0xFF475569),
@@ -306,7 +308,7 @@ class _KatalogPageState extends State<KatalogPage> {
                 children: [
                   Text(
                     'Telah Terverifikasi Farmakope',
-                    style: GoogleFonts.inter(
+                    style: AppTypography.plusJakartaSans(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.mainGreenHover,
@@ -316,7 +318,7 @@ class _KatalogPageState extends State<KatalogPage> {
                   const SizedBox(height: 2),
                   Text(
                     'Rujukan standar herbal resmi BPOM & WHO',
-                    style: GoogleFonts.inter(
+                    style: AppTypography.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w400,
                       color: const Color(0xFF2C5628),
@@ -350,7 +352,7 @@ class _KatalogPageState extends State<KatalogPage> {
               const SizedBox(width: 7),
               Text(
                 '679 Tanaman Tersedia',
-                style: GoogleFonts.inter(
+                style: AppTypography.plusJakartaSans(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.black,
@@ -397,7 +399,7 @@ class _KatalogPageState extends State<KatalogPage> {
                 children: [
                   Text(
                     _selectedSort,
-                    style: GoogleFonts.inter(
+                    style: AppTypography.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: AppColors.black,
