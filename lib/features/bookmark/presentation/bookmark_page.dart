@@ -83,9 +83,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
                     child: Text(
                       'Bookmark',
                       textAlign: TextAlign.center,
-                      style: AppTypography.plusJakartaSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                      style: AppTypography.h2.copyWith(
                         color: AppColors.black,
                       ),
                     ),
@@ -156,7 +154,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
                     child: Center(
                       child: Text(
                         'Daun Herbal',
-                        style: AppTypography.plusJakartaSans(
+                        style: AppTypography.bodyLarge.copyWith(
                           fontSize: 14.5,
                           fontWeight: _selectedTabIndex == 0
                               ? FontWeight.w700
@@ -183,7 +181,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
                     child: Center(
                       child: Text(
                         'Artikel',
-                        style: AppTypography.plusJakartaSans(
+                        style: AppTypography.bodyLarge.copyWith(
                           fontSize: 14.5,
                           fontWeight: _selectedTabIndex == 1
                               ? FontWeight.w700
@@ -256,10 +254,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
                 const SizedBox(height: 12),
                 Text(
                   'Belum ada daun herbal yang disimpan',
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 14,
-                    color: AppColors.bodyText,
-                  ),
+                  style: AppTypography.bodyLarge,
                 ),
               ],
             ),
@@ -313,10 +308,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
                 const SizedBox(height: 12),
                 Text(
                   'Belum ada artikel yang disimpan',
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 14,
-                    color: AppColors.bodyText,
-                  ),
+                  style: AppTypography.bodyLarge,
                 ),
               ],
             ),

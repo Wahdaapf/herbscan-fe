@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  final bool showBottomBar;
+
+  const DashboardPage({
+    super.key,
+    this.showBottomBar = true,
+  });
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  int _selectedNavIndex = 0;
   String _selectedCategory = 'Semua';
 
   final List<String> _categories = [
@@ -22,21 +27,52 @@ class _DashboardPageState extends State<DashboardPage> {
     'Kolesterol',
   ];
 
+  final Set<String> _bookmarkedHerbs = {'Sambiloto'};
+  final Set<String> _bookmarkedArticles = {};
+
+  void _toggleHerbBookmark(String name) {
+    setState(() {
+      if (_bookmarkedHerbs.contains(name)) {
+        _bookmarkedHerbs.remove(name);
+      } else {
+        _bookmarkedHerbs.add(name);
+      }
+    });
+  }
+
+  void _toggleArticleBookmark(String title) {
+    setState(() {
+      if (_bookmarkedArticles.contains(title)) {
+        _bookmarkedArticles.remove(title);
+      } else {
+        _bookmarkedArticles.add(title);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFFBFBFB),
+      extendBody: true,
       body: SafeArea(
         bottom: false,
-        child: Stack(
-          children: [
-            // -- Scrollable Main Content ----------------------------------
-            SingleChildScrollView(
+        child: Align(
+          alignment: Alignment.topCenter,
+          // ===================================================================
+          // WRAPPER 90% WIDTH:
+          // Membatasi lebar seluruh elemen halaman dashboard menjadi 90% layar,
+          // sedangkan semua komponen di dalamnya tetap mengisi width 100% wrapper.
+          // ===================================================================
+          child: SizedBox(
+            width: MediaQuery.sizeOf(context).width * 0.90,
+            child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SizedBox(height: 16),
+
                   // 1. Header (Logo & Tagline)
                   _buildHeader(),
                   const SizedBox(height: 20),
@@ -55,19 +91,22 @@ class _DashboardPageState extends State<DashboardPage> {
 
                   // 5. Artikel Pilihan
                   _buildFeaturedArticlesSection(),
+
+                  // Jarak bawah agar kartu terakhir saat di-scroll mentok tidak tertutup floating bottom bar
+                  const SizedBox(height: 90),
                 ],
               ),
             ),
-
-            // -- Floating Bottom Navigation Bar ---------------------------
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 24,
+          ),
+        ),
+      ),
+      bottomNavigationBar: widget.showBottomBar
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 16),
               child: AppBottomBar(
-                currentIndex: _selectedNavIndex,
+                currentIndex: 0,
+                scanIcon: Icons.crop_free_rounded,
                 onTap: (index) {
-                  setState(() => _selectedNavIndex = index);
                   if (index == 1) {
                     context.go('/katalog');
                   } else if (index == 3) {
@@ -78,10 +117,8 @@ class _DashboardPageState extends State<DashboardPage> {
                   // Action scan kamera
                 },
               ),
-            ),
-          ],
-        ),
-      ),
+            )
+          : null,
     );
   }
 
@@ -120,19 +157,16 @@ class _DashboardPageState extends State<DashboardPage> {
         const SizedBox(height: 18),
         Text(
           'Temukan Khasiat Daun Herbal',
-          style: AppTypography.plusJakartaSans(
+          style: AppTypography.h2.copyWith(
             fontSize: 21,
             fontWeight: FontWeight.w800,
-            color: AppColors.titleText,
             letterSpacing: -0.4,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           'Identifikasi nama dan khasiat alami tanaman di sekitarmu',
-          style: AppTypography.plusJakartaSans(
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
+          style: AppTypography.bodyMedium.copyWith(
             color: AppColors.subtitleText,
             height: 1.4,
           ),
@@ -183,7 +217,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   children: [
                     Text(
                       'Scan Daun Herbal',
-                      style: AppTypography.plusJakartaSans(
+                      style: AppTypography.h2.copyWith(
                         fontSize: 20.5,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
@@ -193,7 +227,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                     Text(
                       'Secara Instan',
-                      style: AppTypography.plusJakartaSans(
+                      style: AppTypography.h2.copyWith(
                         fontSize: 20.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -206,9 +240,8 @@ class _DashboardPageState extends State<DashboardPage> {
                 const SizedBox(height: 8),
                 Text(
                   'Arahkan kamera ke daun herbal untuk\nhasil analisa AI akurasi tinggi dalam\nhitungan detik.',
-                  style: AppTypography.plusJakartaSans(
+                  style: AppTypography.bodySmall.copyWith(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
                     color: AppColors.bannerSubtitle,
                     height: 1.45,
                   ),
@@ -246,7 +279,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         const SizedBox(width: 8),
                         Text(
                           'Scan Sekarang',
-                          style: AppTypography.plusJakartaSans(
+                          style: AppTypography.button.copyWith(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.bannerButtonText,
@@ -273,118 +306,29 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         Text(
           'Riwayat Pindai Terakhir',
-          style: AppTypography.plusJakartaSans(
-            fontSize: 16,
+          style: AppTypography.h3.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.titleText,
           ),
         ),
         const SizedBox(height: 12),
-        _buildRecentScanItem(
-          name: 'Daun Kemangi',
-          latinName: 'Ocimum basilicum L.',
+        AppCard.type5(
+          title: 'Daun Kemangi',
+          subtitle: 'Ocimum basilicum L.',
           accuracy: '90%',
+          onTap: () {
+            // Aksi melihat detail hasil pindai
+          },
         ),
         const SizedBox(height: 10),
-        _buildRecentScanItem(
-          name: 'Daun Kumis Kucing',
-          latinName: 'Orthosiphon aristatus',
+        AppCard.type5(
+          title: 'Daun Kumis Kucing',
+          subtitle: 'Orthosiphon aristatus',
           accuracy: '96%',
+          onTap: () {
+            // Aksi melihat detail hasil pindai
+          },
         ),
       ],
-    );
-  }
-
-  Widget _buildRecentScanItem({
-    required String name,
-    required String latinName,
-    required String accuracy,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Leaf Icon Box
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.bannerGradientStart,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.eco_rounded,
-                color: Colors.white,
-                size: 24,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-
-          // Titles
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.titleText,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  latinName,
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 11.5,
-                    fontStyle: FontStyle.italic,
-                    color: AppColors.mutedText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Accuracy Info
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                'Tingkat Akurasi',
-                style: AppTypography.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.accuracyGreen,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                accuracy,
-                style: AppTypography.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.bannerGradientStart,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
@@ -397,17 +341,14 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         Text(
           'Daun Herbal Popular',
-          style: AppTypography.plusJakartaSans(
-            fontSize: 16,
+          style: AppTypography.h3.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.titleText,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           'Paling sering dicari pekan ini',
-          style: AppTypography.plusJakartaSans(
-            fontSize: 12,
+          style: AppTypography.bodySmall.copyWith(
             color: AppColors.mutedText,
           ),
         ),
@@ -447,7 +388,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                     child: Text(
                       category,
-                      style: AppTypography.plusJakartaSans(
+                      style: AppTypography.bodySmall.copyWith(
                         fontSize: 12.5,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected
@@ -463,96 +404,42 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         const SizedBox(height: 14),
 
-        // Popular Cards (Sambiloto & Daun Kelor)
+        // Popular Cards (Sambiloto & Daun Kelor) dengan AppCard.type1
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: _buildPopularHerbCard(
+              child: AppCard.type1(
                 title: 'Sambiloto',
-                latinName: 'Andrographis paniculata',
+                subtitle: 'Andrographis paniculata',
+                imageUrl:
+                    'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
                 tags: const ['Antioksidan', 'Superfood', 'Antivirus'],
+                isBookmarked: _bookmarkedHerbs.contains('Sambiloto'),
+                onBookmarkTap: () => _toggleHerbBookmark('Sambiloto'),
+                onTap: () {
+                  // Aksi membuka detail tanaman
+                },
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildPopularHerbCard(
+              child: AppCard.type1(
                 title: 'Daun Kelor',
-                latinName: 'Moringa oleifera',
+                subtitle: 'Moringa oleifera',
+                imageUrl:
+                    'https://images.unsplash.com/photo-1545241047-6083a3684587?w=400&auto=format&fit=crop&q=80',
                 tags: const ['Antioksidan', 'Superfood', 'Antivirus'],
+                isBookmarked: _bookmarkedHerbs.contains('Daun Kelor'),
+                onBookmarkTap: () => _toggleHerbBookmark('Daun Kelor'),
+                onTap: () {
+                  // Aksi membuka detail tanaman
+                },
               ),
             ),
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildPopularHerbCard({
-    required String title,
-    required String latinName,
-    required List<String> tags,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTypography.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.titleText,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            latinName,
-            style: AppTypography.plusJakartaSans(
-              fontSize: 11,
-              fontStyle: FontStyle.italic,
-              color: AppColors.mutedText,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: tags.map((tag) {
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.tagBg,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  tag,
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.tagText,
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
     );
   }
 
@@ -565,157 +452,51 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         Text(
           'Artikel Pilihan',
-          style: AppTypography.plusJakartaSans(
-            fontSize: 16,
+          style: AppTypography.h3.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.titleText,
           ),
         ),
         const SizedBox(height: 12),
 
-        // Artikel 1
-        _buildArticleItem(
+        // Artikel 1 dengan AppCard.type4
+        AppCard.type4(
           category: 'Tips Dokter',
-          categoryBgColor: AppColors.tagDoctorBg,
-          categoryTextColor: AppColors.tagDoctorText,
           timeAgo: '8 Menit Lalu',
           title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-          author: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
-          imageUrl: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=300&auto=format&fit=crop&q=80',
-          fallbackIcon: Icons.medical_services_rounded,
+          authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
+          imageUrl:
+              'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&auto=format&fit=crop&q=80',
+          isBookmarked: _bookmarkedArticles.contains(
+            'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
+          ),
+          onBookmarkTap: () => _toggleArticleBookmark(
+            'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
+          ),
+          onTap: () {
+            // Aksi membuka detail artikel
+          },
         ),
         const SizedBox(height: 12),
 
-        // Artikel 2
-        _buildArticleItem(
+        // Artikel 2 dengan AppCard.type4
+        AppCard.type4(
           category: 'Uji Klinis',
-          categoryBgColor: AppColors.tagClinicalBg,
-          categoryTextColor: AppColors.tagClinicalText,
           timeAgo: '3 Hari Lalu',
           title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-          author: 'Prof. Dr. dr. Hartono, M.Si.',
-          imageUrl: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=300&auto=format&fit=crop&q=80',
-          fallbackIcon: Icons.biotech_rounded,
+          authorName: 'Prof. Dr. dr. Hartono, M.Si.',
+          imageUrl:
+              'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&auto=format&fit=crop&q=80',
+          isBookmarked: _bookmarkedArticles.contains(
+            'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
+          ),
+          onBookmarkTap: () => _toggleArticleBookmark(
+            'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
+          ),
+          onTap: () {
+            // Aksi membuka detail artikel
+          },
         ),
       ],
-    );
-  }
-
-  Widget _buildArticleItem({
-    required String category,
-    required Color categoryBgColor,
-    required Color categoryTextColor,
-    required String timeAgo,
-    required String title,
-    required String author,
-    required String imageUrl,
-    required IconData fallbackIcon,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Thumbnail Image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 78,
-              height: 78,
-              child: Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: AppColors.cardBorder,
-                  child: const Center(
-                    child: Icon(Icons.article_rounded, color: AppColors.bannerGradientStart, size: 28),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Article Details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Category Tag + Time + Bookmark Icon
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                      decoration: BoxDecoration(
-                        color: categoryBgColor,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        category,
-                        style: AppTypography.plusJakartaSans(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          color: categoryTextColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '• $timeAgo',
-                      style: AppTypography.plusJakartaSans(
-                        fontSize: 10,
-                        color: AppColors.mutedText,
-                      ),
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.bookmark_border_rounded,
-                      size: 18,
-                      color: AppColors.subtitleText,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-
-                // Article Title
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.titleText,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: 4),
-
-                // Author
-                Text(
-                  author,
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 10.5,
-                    color: AppColors.mutedText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

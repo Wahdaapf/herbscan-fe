@@ -10,10 +10,7 @@ import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 class KatalogPage extends StatefulWidget {
   final bool showBottomBar;
 
-  const KatalogPage({
-    super.key,
-    this.showBottomBar = true,
-  });
+  const KatalogPage({super.key, this.showBottomBar = true});
 
   @override
   State<KatalogPage> createState() => _KatalogPageState();
@@ -68,9 +65,11 @@ class _KatalogPageState extends State<KatalogPage> {
 
   List<HerbItem> get _filteredHerbs {
     var list = _herbs.where((item) {
-      final matchesCategory = _selectedCategory == 'Semua' ||
+      final matchesCategory =
+          _selectedCategory == 'Semua' ||
           item.categories.contains(_selectedCategory);
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           item.name.toLowerCase().contains(_searchQuery) ||
           item.latinName.toLowerCase().contains(_searchQuery) ||
           item.tags.any((tag) => tag.toLowerCase().contains(_searchQuery));
@@ -104,112 +103,93 @@ class _KatalogPageState extends State<KatalogPage> {
           child: SizedBox(
             width: MediaQuery.sizeOf(context).width * 0.90,
             child: CustomScrollView(
-                slivers: [
-                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+              slivers: [
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                  // Header Judul: "Katalog Daun Herbal"
+                // Header Judul: "Katalog Daun Herbal"
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      'Katalog Daun Herbal',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.h2.copyWith(color: AppColors.black),
+                    ),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 18)),
+
+                // Input Pencarian
+                SliverToBoxAdapter(
+                  child: AppSearchBar(controller: _searchController),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 14)),
+
+                // Kategori Filter (Pills Horizontal)
+                SliverToBoxAdapter(child: _buildCategoryPills()),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+                // Banner Verifikasi Farmakope
+                SliverToBoxAdapter(child: _buildVerifiedBanner()),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 18)),
+
+                // Baris Status: Jumlah Tanaman & Dropdown Sort
+                SliverToBoxAdapter(child: _buildStatusBar(filteredList.length)),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 14)),
+
+                // Grid Kartu Tanaman Herbal (2 Kolom)
+                if (filteredList.isEmpty)
                   SliverToBoxAdapter(
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        'Katalog Daun Herbal',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.plusJakartaSans(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.black,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: Center(
+                        child: Text(
+                          'Tidak ada tanaman herbal ditemukan.',
+                          style: AppTypography.bodyLarge,
                         ),
                       ),
                     ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 18)),
-
-                  // Input Pencarian
-                  SliverToBoxAdapter(
-                    child: AppSearchBar(
-                      controller: _searchController,
-                    ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 14)),
-
-                  // Kategori Filter (Pills Horizontal)
-                  SliverToBoxAdapter(
-                    child: _buildCategoryPills(),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-                  // Banner Verifikasi Farmakope
-                  SliverToBoxAdapter(
-                    child: _buildVerifiedBanner(),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 18)),
-
-                  // Baris Status: Jumlah Tanaman & Dropdown Sort
-                  SliverToBoxAdapter(
-                    child: _buildStatusBar(filteredList.length),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 14)),
-
-                  // Grid Kartu Tanaman Herbal (2 Kolom)
-                  if (filteredList.isEmpty)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Center(
-                          child: Text(
-                            'Tidak ada tanaman herbal ditemukan.',
-                            style: AppTypography.plusJakartaSans(
-                              fontSize: 14,
-                              color: AppColors.bodyText,
-                            ),
-                          ),
+                  )
+                else
+                  SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.73,
                         ),
-                      ),
-                    )
-                  else
-                    SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 14,
-                        childAspectRatio: 0.73,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final plant = filteredList[index];
-                          return AppCard.type1(
-                            title: plant.name,
-                            subtitle: plant.latinName,
-                            imageUrl: plant.imageUrl,
-                            tags: plant.tags,
-                            isBookmarked: plant.isBookmarked,
-                            onBookmarkTap: () => _toggleBookmark(plant.id),
-                          );
-                        },
-                        childCount: filteredList.length,
-                      ),
-                    ),
-
-                  // Jarak bawah agar kartu terakhir saat di-scroll mentok tidak tertutup floating bottom bar
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: 90),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final plant = filteredList[index];
+                      return AppCard.type1(
+                        title: plant.name,
+                        subtitle: plant.latinName,
+                        imageUrl: plant.imageUrl,
+                        tags: plant.tags,
+                        isBookmarked: plant.isBookmarked,
+                        onBookmarkTap: () => _toggleBookmark(plant.id),
+                      );
+                    }, childCount: filteredList.length),
                   ),
-                ],
-              ),
+
+                // Jarak bawah agar kartu terakhir saat di-scroll mentok tidak tertutup floating bottom bar
+                const SliverToBoxAdapter(child: SizedBox(height: 90)),
+              ],
             ),
           ),
         ),
+      ),
       bottomNavigationBar: widget.showBottomBar
           ? Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: AppBottomBar(
                 currentIndex: 1,
+                scanIcon: Icons.crop_free_rounded,
                 onTap: (index) {
                   if (index == 0) {
                     context.go('/dashboard');
@@ -257,10 +237,11 @@ class _KatalogPageState extends State<KatalogPage> {
               child: Center(
                 child: Text(
                   category,
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 13,
+                  style: AppTypography.bodyMedium.copyWith(
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? AppColors.white : const Color(0xFF475569),
+                    color: isSelected
+                        ? AppColors.white
+                        : const Color(0xFF475569),
                   ),
                 ),
               ),
@@ -318,8 +299,7 @@ class _KatalogPageState extends State<KatalogPage> {
                   const SizedBox(height: 2),
                   Text(
                     'Rujukan standar herbal resmi BPOM & WHO',
-                    style: AppTypography.plusJakartaSans(
-                      fontSize: 11,
+                    style: AppTypography.caption.copyWith(
                       fontWeight: FontWeight.w400,
                       color: const Color(0xFF2C5628),
                     ),
@@ -352,7 +332,7 @@ class _KatalogPageState extends State<KatalogPage> {
               const SizedBox(width: 7),
               Text(
                 '679 Tanaman Tersedia',
-                style: AppTypography.plusJakartaSans(
+                style: AppTypography.bodySmall.copyWith(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.black,
@@ -372,17 +352,41 @@ class _KatalogPageState extends State<KatalogPage> {
               borderRadius: BorderRadius.circular(12),
             ),
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'Popular',
-                child: Text('Popular'),
+                child: Text(
+                  'Popular',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.titleText,
+                    fontWeight: _selectedSort == 'Popular'
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                  ),
+                ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'A-Z',
-                child: Text('A-Z'),
+                child: Text(
+                  'A-Z',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.titleText,
+                    fontWeight: _selectedSort == 'A-Z'
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                  ),
+                ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'Z-A',
-                child: Text('Z-A'),
+                child: Text(
+                  'Z-A',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.titleText,
+                    fontWeight: _selectedSort == 'Z-A'
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                  ),
+                ),
               ),
             ],
             child: Container(
@@ -390,17 +394,14 @@ class _KatalogPageState extends State<KatalogPage> {
               decoration: BoxDecoration(
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: const Color(0xFFE2E8F0),
-                ),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     _selectedSort,
-                    style: AppTypography.plusJakartaSans(
-                      fontSize: 12,
+                    style: AppTypography.bodySmall.copyWith(
                       fontWeight: FontWeight.w500,
                       color: AppColors.black,
                     ),

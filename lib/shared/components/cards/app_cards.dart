@@ -11,6 +11,7 @@ import '../typography/app_typography.dart';
 /// - [AppCard.type2] : Kartu Artikel Vertikal Besar
 /// - [AppCard.type3] : Kartu Tanaman Horizontal
 /// - [AppCard.type4] : Kartu Artikel Horizontal
+/// - [AppCard.type5] : Kartu Riwayat Pindai (Scan History / Akurasi)
 class AppCard {
   static Widget type1({
     Key? key,
@@ -106,6 +107,28 @@ class AppCard {
       timeAgo: timeAgo,
       isBookmarked: isBookmarked,
       onBookmarkTap: onBookmarkTap,
+      onTap: onTap,
+    );
+  }
+
+  static Widget type5({
+    Key? key,
+    required String title,
+    required String subtitle,
+    required String accuracy,
+    String accuracyLabel = 'Tingkat Akurasi',
+    IconData icon = Icons.eco_rounded,
+    Color iconBackgroundColor = const Color(0xFF0C4F2B),
+    VoidCallback? onTap,
+  }) {
+    return AppCard5(
+      key: key,
+      title: title,
+      subtitle: subtitle,
+      accuracy: accuracy,
+      accuracyLabel: accuracyLabel,
+      icon: icon,
+      iconBackgroundColor: iconBackgroundColor,
       onTap: onTap,
     );
   }
@@ -749,6 +772,140 @@ class AppCard4 extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// TIPE 5: Kartu Riwayat Pindai (Scan History / Akurasi)
+// =============================================================================
+
+/// [AppCard5]: Kartu riwayat pemindaian dengan ikon daun, nama tanaman,
+/// nama latin, serta persentase tingkat akurasi di sebelah kanan.
+class AppCard5 extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String accuracy;
+  final String accuracyLabel;
+  final IconData icon;
+  final Color iconBackgroundColor;
+  final VoidCallback? onTap;
+
+  const AppCard5({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.accuracy,
+    this.accuracyLabel = 'Tingkat Akurasi',
+    this.icon = Icons.eco_rounded,
+    this.iconBackgroundColor = const Color(0xFF0C4F2B),
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFECEFF2),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              // Icon Box Kotak Hijau Daun
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: iconBackgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Center(
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+
+              // Judul & Nama Latin
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.titleText,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.mutedText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // Info Tingkat Akurasi
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    accuracyLabel,
+                    style: AppTypography.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.accuracyGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    accuracy,
+                    style: AppTypography.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF094E27),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

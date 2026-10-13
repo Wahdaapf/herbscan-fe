@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../colors/app_colors.dart';
+import '../typography/app_typography.dart';
 
 /// Komponen reusable [AppSearchBar] untuk pencarian.
 /// Dilengkapi dengan ikon pencarian, teks hint, serta tombol clear otomatis ketika ada input.
@@ -138,13 +138,13 @@ class _AppSearchBarState extends State<AppSearchBar> {
                 onTap: widget.onTap,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
-                style: GoogleFonts.inter(
+                style: AppTypography.plusJakartaSans(
                   fontSize: 13,
                   color: AppColors.black,
                 ),
                 decoration: InputDecoration(
                   hintText: widget.hintText,
-                  hintStyle: GoogleFonts.inter(
+                  hintStyle: AppTypography.plusJakartaSans(
                     fontSize: 12.5,
                     color: const Color(0xFF94A3B8),
                   ),

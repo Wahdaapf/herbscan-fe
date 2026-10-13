@@ -2,9 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/buttons/app_button.dart';
+import 'package:herbscan/shared/components/typography/app_typography.dart';
 
 // -- Data ----------------------------------------------------------------------
 
@@ -176,7 +176,7 @@ class _OnboardingSlide extends StatelessWidget {
               Text(
                 step.title,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: AppTypography.plusJakartaSans(
                   color: AppColors.black,
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
@@ -188,10 +188,8 @@ class _OnboardingSlide extends StatelessWidget {
               Text(
                 step.description,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  color: AppColors.bodyText,
+                style: AppTypography.bodyLarge.copyWith(
                   fontSize: 13.5,
-                  fontWeight: FontWeight.w400,
                   height: 1.65,
                 ),
               ),
