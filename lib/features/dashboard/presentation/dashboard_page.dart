@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
+import 'package:herbscan/shared/components/typography/app_typography.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -97,7 +97,7 @@ class _DashboardPageState extends State<DashboardPage> {
               children: [
                 TextSpan(
                   text: 'Herb',
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
                     color: AppColors.mainGreen,
@@ -105,7 +105,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
                 TextSpan(
                   text: 'Scan',
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 21,
                     fontWeight: FontWeight.w500,
                     color: AppColors.midGreen,
@@ -118,7 +118,7 @@ class _DashboardPageState extends State<DashboardPage> {
         const SizedBox(height: 18),
         Text(
           'Temukan Khasiat Daun Herbal',
-          style: GoogleFonts.inter(
+          style: AppTypography.plusJakartaSans(
             fontSize: 21,
             fontWeight: FontWeight.w800,
             color: AppColors.titleText,
@@ -128,7 +128,7 @@ class _DashboardPageState extends State<DashboardPage> {
         const SizedBox(height: 4),
         Text(
           'Identifikasi nama dan khasiat alami tanaman di sekitarmu',
-          style: GoogleFonts.inter(
+          style: AppTypography.plusJakartaSans(
             fontSize: 13,
             fontWeight: FontWeight.w400,
             color: AppColors.subtitleText,
@@ -181,7 +181,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   children: [
                     Text(
                       'Scan Daun Herbal',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontSize: 20.5,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
@@ -191,7 +191,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                     Text(
                       'Secara Instan',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontSize: 20.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -204,7 +204,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 const SizedBox(height: 8),
                 Text(
                   'Arahkan kamera ke daun herbal untuk\nhasil analisa AI akurasi tinggi dalam\nhitungan detik.',
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
                     color: AppColors.bannerSubtitle,
@@ -244,7 +244,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         const SizedBox(width: 8),
                         Text(
                           'Scan Sekarang',
-                          style: GoogleFonts.inter(
+                          style: AppTypography.plusJakartaSans(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.bannerButtonText,
@@ -271,7 +271,7 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         Text(
           'Riwayat Pindai Terakhir',
-          style: GoogleFonts.inter(
+          style: AppTypography.plusJakartaSans(
             fontSize: 16,
             fontWeight: FontWeight.w800,
             color: AppColors.titleText,
@@ -339,7 +339,7 @@ class _DashboardPageState extends State<DashboardPage> {
               children: [
                 Text(
                   name,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.titleText,
@@ -348,7 +348,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 const SizedBox(height: 2),
                 Text(
                   latinName,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 11.5,
                     fontStyle: FontStyle.italic,
                     color: AppColors.mutedText,
@@ -364,7 +364,7 @@ class _DashboardPageState extends State<DashboardPage> {
             children: [
               Text(
                 'Tingkat Akurasi',
-                style: GoogleFonts.inter(
+                style: AppTypography.plusJakartaSans(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: AppColors.accuracyGreen,
@@ -373,7 +373,7 @@ class _DashboardPageState extends State<DashboardPage> {
               const SizedBox(height: 2),
               Text(
                 accuracy,
-                style: GoogleFonts.inter(
+                style: AppTypography.plusJakartaSans(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   color: AppColors.bannerGradientStart,
@@ -395,7 +395,7 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         Text(
           'Daun Herbal Popular',
-          style: GoogleFonts.inter(
+          style: AppTypography.plusJakartaSans(
             fontSize: 16,
             fontWeight: FontWeight.w800,
             color: AppColors.titleText,
@@ -404,7 +404,7 @@ class _DashboardPageState extends State<DashboardPage> {
         const SizedBox(height: 2),
         Text(
           'Paling sering dicari pekan ini',
-          style: GoogleFonts.inter(
+          style: AppTypography.plusJakartaSans(
             fontSize: 12,
             color: AppColors.mutedText,
           ),
@@ -445,7 +445,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                     child: Text(
                       category,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontSize: 12.5,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected
@@ -509,7 +509,7 @@ class _DashboardPageState extends State<DashboardPage> {
         children: [
           Text(
             title,
-            style: GoogleFonts.inter(
+            style: AppTypography.plusJakartaSans(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppColors.titleText,
@@ -518,7 +518,7 @@ class _DashboardPageState extends State<DashboardPage> {
           const SizedBox(height: 2),
           Text(
             latinName,
-            style: GoogleFonts.inter(
+            style: AppTypography.plusJakartaSans(
               fontSize: 11,
               fontStyle: FontStyle.italic,
               color: AppColors.mutedText,
@@ -540,7 +540,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
                 child: Text(
                   tag,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.tagText,
@@ -563,7 +563,7 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         Text(
           'Artikel Pilihan',
-          style: GoogleFonts.inter(
+          style: AppTypography.plusJakartaSans(
             fontSize: 16,
             fontWeight: FontWeight.w800,
             color: AppColors.titleText,
@@ -662,7 +662,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                       child: Text(
                         category,
-                        style: GoogleFonts.inter(
+                        style: AppTypography.plusJakartaSans(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                           color: categoryTextColor,
@@ -672,7 +672,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     const SizedBox(width: 6),
                     Text(
                       '• $timeAgo',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.plusJakartaSans(
                         fontSize: 10,
                         color: AppColors.mutedText,
                       ),
@@ -692,7 +692,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.titleText,
@@ -704,7 +704,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 // Author
                 Text(
                   author,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.plusJakartaSans(
                     fontSize: 10.5,
                     color: AppColors.mutedText,
                   ),
