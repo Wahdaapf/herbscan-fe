@@ -1,0 +1,228 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import '../colors/app_colors.dart';
+
+class AppBottomBarItem {
+  final IconData icon;
+  final String? tooltip;
+
+  const AppBottomBarItem({
+    required this.icon,
+    this.tooltip,
+  });
+}
+
+class AppBottomBar extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int>? onTap;
+  final VoidCallback? onScanTap;
+  final List<AppBottomBarItem>? items;
+  final IconData scanIcon;
+
+  const AppBottomBar({
+    super.key,
+    this.currentIndex = 0,
+    this.onTap,
+    this.onScanTap,
+    this.items,
+    this.scanIcon = Icons.qr_code_scanner_rounded,
+  });
+
+  static const List<AppBottomBarItem> defaultItems = [
+    AppBottomBarItem(icon: Icons.home_outlined, tooltip: 'Beranda'),
+    AppBottomBarItem(icon: Icons.format_list_bulleted_rounded, tooltip: 'Katalog'),
+    AppBottomBarItem(icon: Icons.newspaper_outlined, tooltip: 'Artikel'),
+    AppBottomBarItem(icon: Icons.bookmark_border_rounded, tooltip: 'Tersimpan'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final navItems = items ?? defaultItems;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
+    return Center(
+      child: SizedBox(
+        width: screenWidth * 0.8,
+        child: Row(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            // Pill Navigation Bar (Frosted Glass / Translucent)
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(36),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    height: 56,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(36),
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(navItems.length, (index) {
+                        final item = navItems[index];
+                        return _NavItem(
+                          icon: item.icon,
+                          tooltip: item.tooltip,
+                          isSelected: currentIndex == index,
+                          onTap: () => onTap?.call(index),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            // Scanner Action Button
+            _ScanButton(
+              onTap: onScanTap,
+              icon: scanIcon,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatefulWidget {
+  final IconData icon;
+  final String? tooltip;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    this.tooltip,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final inactiveColor =
+        _isHovered ? AppColors.mainGreen : const Color(0xFF2C392E);
+
+    final itemWidget = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: widget.isSelected
+                ? const Color(0xFF2E3D32)
+                : Colors.transparent,
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Icon(
+              widget.icon,
+              color: widget.isSelected ? AppColors.white : inactiveColor,
+              size: 24,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (widget.tooltip != null) {
+      return Tooltip(
+        message: widget.tooltip!,
+        child: itemWidget,
+      );
+    }
+
+    return itemWidget;
+  }
+}
+
+class _ScanButton extends StatefulWidget {
+  final VoidCallback? onTap;
+  final IconData icon;
+
+  const _ScanButton({
+    this.onTap,
+    required this.icon,
+  });
+
+  @override
+  State<_ScanButton> createState() => _ScanButtonState();
+}
+
+class _ScanButtonState extends State<_ScanButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _isPressed = true),
+        onTapUp: (_) => setState(() => _isPressed = false),
+        onTapCancel: () => setState(() => _isPressed = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _isPressed ? 0.94 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.mainGreen,
+                  AppColors.midGreen,
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.mainGreen.withValues(alpha: 0.35),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Icon(
+                widget.icon,
+                size: 26,
+                color: AppColors.white,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
