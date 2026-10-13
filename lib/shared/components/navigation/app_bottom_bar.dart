@@ -5,10 +5,12 @@ import '../colors/app_colors.dart';
 class AppBottomBarItem {
   final IconData icon;
   final String? tooltip;
+  final double? size;
 
   const AppBottomBarItem({
     required this.icon,
     this.tooltip,
+    this.size,
   });
 }
 
@@ -29,10 +31,10 @@ class AppBottomBar extends StatelessWidget {
   });
 
   static const List<AppBottomBarItem> defaultItems = [
-    AppBottomBarItem(icon: Icons.home_outlined, tooltip: 'Beranda'),
-    AppBottomBarItem(icon: Icons.format_list_bulleted_rounded, tooltip: 'Katalog'),
-    AppBottomBarItem(icon: Icons.newspaper_outlined, tooltip: 'Artikel'),
-    AppBottomBarItem(icon: Icons.bookmark_border_rounded, tooltip: 'Tersimpan'),
+    AppBottomBarItem(icon: Icons.home_outlined, tooltip: 'Beranda', size: 26),
+    AppBottomBarItem(icon: Icons.format_list_bulleted_rounded, tooltip: 'Katalog', size: 24),
+    AppBottomBarItem(icon: Icons.newspaper_outlined, tooltip: 'Artikel', size: 24),
+    AppBottomBarItem(icon: Icons.bookmark_border_rounded, tooltip: 'Tersimpan', size: 24),
   ];
 
   @override
@@ -53,22 +55,22 @@ class AppBottomBar extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                   child: Container(
                     height: 56,
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.65),
+                      color: Colors.white.withValues(alpha: 0.28),
                       borderRadius: BorderRadius.circular(36),
                       border: Border.all(
-                        color: Colors.white,
+                        color: Colors.white.withValues(alpha: 0.75),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 20,
-                          offset: const Offset(0, 6),
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -79,6 +81,7 @@ class AppBottomBar extends StatelessWidget {
                         return _NavItem(
                           icon: item.icon,
                           tooltip: item.tooltip,
+                          size: item.size ?? 24,
                           isSelected: currentIndex == index,
                           onTap: () => onTap?.call(index),
                         );
@@ -106,12 +109,14 @@ class _NavItem extends StatefulWidget {
   final IconData icon;
   final String? tooltip;
   final bool isSelected;
+  final double size;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
     this.tooltip,
     required this.isSelected,
+    this.size = 24,
     required this.onTap,
   });
 
@@ -149,7 +154,7 @@ class _NavItemState extends State<_NavItem> {
             child: Icon(
               widget.icon,
               color: widget.isSelected ? AppColors.white : inactiveColor,
-              size: 24,
+              size: widget.size,
             ),
           ),
         ),

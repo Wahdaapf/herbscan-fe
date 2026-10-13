@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../shared/components/colors/app_colors.dart';
+import 'package:herbscan/shared/components/colors/app_colors.dart';
+import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -59,10 +61,21 @@ class _DashboardPageState extends State<DashboardPage> {
 
             // -- Floating Bottom Navigation Bar ---------------------------
             Positioned(
-              left: 20,
-              right: 20,
+              left: 0,
+              right: 0,
               bottom: 24,
-              child: _buildBottomNavigationBar(),
+              child: AppBottomBar(
+                currentIndex: _selectedNavIndex,
+                onTap: (index) {
+                  setState(() => _selectedNavIndex = index);
+                  if (index == 1) {
+                    context.go('/katalog');
+                  }
+                },
+                onScanTap: () {
+                  // Action scan kamera
+                },
+              ),
             ),
           ],
         ),
@@ -700,118 +713,6 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  // ===========================================================================
-  // 6. Floating Bottom Navigation Bar
-  // ===========================================================================
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.navBarBg,
-        borderRadius: BorderRadius.circular(36),
-        border: Border.all(color: AppColors.navBarBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Home Tab
-          _buildNavItem(
-            icon: Icons.home_rounded,
-            index: 0,
-            hasBackgroundCircle: true,
-          ),
-
-          // Catalog Tab
-          _buildNavItem(
-            icon: Icons.format_list_bulleted_rounded,
-            index: 1,
-          ),
-
-          // News / Articles Tab
-          _buildNavItem(
-            icon: Icons.newspaper_rounded,
-            index: 2,
-          ),
-
-          // Bookmark Tab
-          _buildNavItem(
-            icon: Icons.bookmark_border_rounded,
-            index: 3,
-          ),
-
-          // Scan Camera Action Button
-          InkWell(
-            onTap: () {
-              // Action scan kamera
-            },
-            borderRadius: BorderRadius.circular(24),
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.navBarScanButton,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.navBarScanButton.withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.crop_free_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavItem({
-    required IconData icon,
-    required int index,
-    bool hasBackgroundCircle = false,
-  }) {
-    final isSelected = _selectedNavIndex == index;
-
-    return InkWell(
-      onTap: () {
-        setState(() => _selectedNavIndex = index);
-      },
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: (isSelected && hasBackgroundCircle)
-              ? AppColors.navBarActive
-              : Colors.transparent,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          size: 22,
-          color: (isSelected && hasBackgroundCircle)
-              ? Colors.white
-              : (isSelected ? AppColors.titleText : AppColors.navBarInactiveIcon),
-        ),
       ),
     );
   }

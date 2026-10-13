@@ -93,6 +93,7 @@ class _KatalogPageState extends State<KatalogPage> {
       backgroundColor: const Color(0xFFFBFBFB),
       extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           // ===================================================================
@@ -195,9 +196,9 @@ class _KatalogPageState extends State<KatalogPage> {
                       ),
                     ),
 
-                  // Jarak bawah yang pas dan tidak terlalu jauh dari bottom bar
+                  // Jarak bawah agar kartu terakhir saat di-scroll mentok tidak tertutup floating bottom bar
                   const SliverToBoxAdapter(
-                    child: SizedBox(height: 16),
+                    child: SizedBox(height: 90),
                   ),
                 ],
               ),
