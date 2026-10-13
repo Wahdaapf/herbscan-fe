@@ -139,7 +139,7 @@ class _OnboardingSlide extends StatelessWidget {
           step.imagePath,
           fit: BoxFit.cover,
           alignment: Alignment.topCenter,
-          errorBuilder: (_, __, ___) => Container(
+          errorBuilder: (context, error, stackTrace) => Container(
             color: AppColors.mainGreen,
             child: const Center(
               child: Icon(Icons.eco_rounded, size: 100, color: Colors.white24),

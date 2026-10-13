@@ -40,12 +40,14 @@ class AppBottomBar extends StatelessWidget {
     final navItems = items ?? defaultItems;
     final screenWidth = MediaQuery.sizeOf(context).width;
 
-    return Center(
-      child: SizedBox(
-        width: screenWidth * 0.8,
-        child: Row(
-          mainAxisSize: MainAxisSize.max,
-          children: [
+    return SizedBox(
+      height: 56,
+      child: Center(
+        child: SizedBox(
+          width: screenWidth * 0.8,
+          child: Row(
+            mainAxisSize: MainAxisSize.max,
+            children: [
             // Pill Navigation Bar (Frosted Glass / Translucent)
             Expanded(
               child: ClipRRect(
@@ -95,8 +97,9 @@ class AppBottomBar extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class _NavItem extends StatefulWidget {

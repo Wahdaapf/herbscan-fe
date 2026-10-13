@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../features/splash/presentation/splash_page.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
+import '../features/katalog/presentation/katalog_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -19,6 +20,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/dashboard',
         builder: (context, state) => const DashboardPage(),
+      ),
+      GoRoute(
+        path: '/katalog',
+        builder: (context, state) => const KatalogPage(),
       ),
     ],
   );
