@@ -97,6 +97,8 @@ class AppCard {
     bool isBookmarked = false,
     VoidCallback? onBookmarkTap,
     VoidCallback? onTap,
+    Color? categoryBgColor,
+    Color? categoryTextColor,
   }) {
     return AppCard4(
       key: key,
@@ -108,6 +110,8 @@ class AppCard {
       isBookmarked: isBookmarked,
       onBookmarkTap: onBookmarkTap,
       onTap: onTap,
+      categoryBgColor: categoryBgColor,
+      categoryTextColor: categoryTextColor,
     );
   }
 
@@ -621,6 +625,8 @@ class AppCard4 extends StatelessWidget {
   final bool isBookmarked;
   final VoidCallback? onBookmarkTap;
   final VoidCallback? onTap;
+  final Color? categoryBgColor;
+  final Color? categoryTextColor;
 
   const AppCard4({
     super.key,
@@ -632,7 +638,25 @@ class AppCard4 extends StatelessWidget {
     this.isBookmarked = false,
     this.onBookmarkTap,
     this.onTap,
+    this.categoryBgColor,
+    this.categoryTextColor,
   });
+
+  Color _resolveCategoryBg() {
+    if (categoryBgColor != null) return categoryBgColor!;
+    final cat = category.toLowerCase();
+    if (cat.contains('klinis')) return AppColors.tagClinicalBg;
+    if (cat.contains('dokter')) return AppColors.tagDoctorBg;
+    return AppColors.accentGreen;
+  }
+
+  Color _resolveCategoryText() {
+    if (categoryTextColor != null) return categoryTextColor!;
+    final cat = category.toLowerCase();
+    if (cat.contains('klinis')) return AppColors.tagClinicalText;
+    if (cat.contains('dokter')) return AppColors.tagDoctorText;
+    return AppColors.mainGreenHover;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -689,7 +713,7 @@ class AppCard4 extends StatelessWidget {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.accentGreen,
+                                color: _resolveCategoryBg(),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -697,7 +721,7 @@ class AppCard4 extends StatelessWidget {
                                 style: AppTypography.plusJakartaSans(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.mainGreenHover,
+                                  color: _resolveCategoryText(),
                                 ),
                               ),
                             ),

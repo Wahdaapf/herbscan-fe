@@ -125,6 +125,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
                     context.go('/dashboard');
                   } else if (index == 1) {
                     context.go('/katalog');
+                  } else if (index == 2) {
+                    context.go('/artikel');
                   }
                 },
               ),

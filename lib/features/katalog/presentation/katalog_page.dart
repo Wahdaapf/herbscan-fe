@@ -193,6 +193,8 @@ class _KatalogPageState extends State<KatalogPage> {
                 onTap: (index) {
                   if (index == 0) {
                     context.go('/dashboard');
+                  } else if (index == 2) {
+                    context.go('/artikel');
                   } else if (index == 3) {
                     context.go('/bookmark');
                   }
