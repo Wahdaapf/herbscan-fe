@@ -189,7 +189,6 @@ class _KatalogPageState extends State<KatalogPage> {
               padding: const EdgeInsets.only(bottom: 16),
               child: AppBottomBar(
                 currentIndex: 1,
-                scanIcon: Icons.crop_free_rounded,
                 onTap: (index) {
                   if (index == 0) {
                     context.go('/dashboard');

@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../colors/app_colors.dart';
+import '../icons/app_scan_icon.dart';
 
 class AppBottomBarItem {
   final IconData icon;
@@ -19,7 +20,8 @@ class AppBottomBar extends StatelessWidget {
   final ValueChanged<int>? onTap;
   final VoidCallback? onScanTap;
   final List<AppBottomBarItem>? items;
-  final IconData scanIcon;
+  final IconData? scanIcon;
+  final Widget? scanWidget;
 
   const AppBottomBar({
     super.key,
@@ -27,7 +29,8 @@ class AppBottomBar extends StatelessWidget {
     this.onTap,
     this.onScanTap,
     this.items,
-    this.scanIcon = Icons.qr_code_scanner_rounded,
+    this.scanIcon,
+    this.scanWidget,
   });
 
   static const List<AppBottomBarItem> defaultItems = [
@@ -96,6 +99,7 @@ class AppBottomBar extends StatelessWidget {
             _ScanButton(
               onTap: onScanTap,
               icon: scanIcon,
+              iconWidget: scanWidget,
             ),
           ],
         ),
@@ -174,11 +178,13 @@ class _NavItemState extends State<_NavItem> {
 
 class _ScanButton extends StatefulWidget {
   final VoidCallback? onTap;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
 
   const _ScanButton({
     this.onTap,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
   });
 
   @override
@@ -222,11 +228,19 @@ class _ScanButtonState extends State<_ScanButton> {
               ],
             ),
             child: Center(
-              child: Icon(
-                widget.icon,
-                size: 26,
-                color: AppColors.white,
-              ),
+              child: widget.iconWidget ??
+                  (widget.icon != null &&
+                          widget.icon != Icons.crop_free_rounded &&
+                          widget.icon != Icons.qr_code_scanner_rounded
+                      ? Icon(
+                          widget.icon,
+                          size: 26,
+                          color: AppColors.white,
+                        )
+                      : const AppScanIcon(
+                          size: 26,
+                          color: AppColors.white,
+                        )),
             ),
           ),
         ),

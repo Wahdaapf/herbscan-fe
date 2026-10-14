@@ -250,7 +250,6 @@ class _ArtikelPageState extends State<ArtikelPage> {
               padding: const EdgeInsets.only(bottom: 16),
               child: AppBottomBar(
                 currentIndex: 2, // Tab ke-3: Artikel aktif
-                scanIcon: Icons.crop_free_rounded,
                 onTap: (index) {
                   if (index == 0) {
                     context.go('/dashboard');

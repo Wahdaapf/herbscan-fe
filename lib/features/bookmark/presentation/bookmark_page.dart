@@ -119,7 +119,6 @@ class _BookmarkPageState extends State<BookmarkPage> {
               padding: const EdgeInsets.only(bottom: 16),
               child: AppBottomBar(
                 currentIndex: 3, // Tab ke-4: Tersimpan / Bookmark aktif
-                scanIcon: Icons.crop_free_rounded,
                 onTap: (index) {
                   if (index == 0) {
                     context.go('/dashboard');

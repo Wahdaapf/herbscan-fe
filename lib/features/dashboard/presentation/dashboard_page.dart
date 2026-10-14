@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
+import 'package:herbscan/shared/components/icons/app_scan_icon.dart';
 import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
 
@@ -105,7 +106,6 @@ class _DashboardPageState extends State<DashboardPage> {
               padding: const EdgeInsets.only(bottom: 16),
               child: AppBottomBar(
                 currentIndex: 0,
-                scanIcon: Icons.crop_free_rounded,
                 onTap: (index) {
                   if (index == 1) {
                     context.go('/katalog');
@@ -273,8 +273,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.qr_code_scanner_rounded,
+                        const AppScanIcon(
                           size: 18,
                           color: AppColors.bannerButtonText,
                         ),
