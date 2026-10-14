@@ -171,74 +171,84 @@ class _ArtikelPageState extends State<ArtikelPage> {
       extendBody: true,
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
             // 1. Header Hero Banner (Edge-to-Edge)
             _buildHeroHeader(),
 
-            const SizedBox(height: 18),
+            // 2. Konten Utama Terbungkus Card Putih Rounded (File 2)
+            Padding(
+              padding: const EdgeInsets.only(top: 245),
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFBFBFB),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28),
+                  ),
+                ),
+                padding: const EdgeInsets.only(top: 20),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: MediaQuery.sizeOf(context).width * 0.90,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Search Bar dari Shared Component
+                        AppSearchBar(
+                          controller: _searchController,
+                          hintText: 'Cari fakta ilmiah, riset, atau tips kesehatan',
+                          onChanged: (val) {
+                            setState(() {
+                              _searchQuery = val.trim();
+                            });
+                          },
+                          onClear: () {
+                            setState(() {
+                              _searchQuery = '';
+                            });
+                          },
+                        ),
 
-            // 2. Konten Utama Terbungkus Wrapper 90% Width
-            Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: MediaQuery.sizeOf(context).width * 0.90,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Search Bar dari Shared Component
-                    AppSearchBar(
-                      controller: _searchController,
-                      hintText: 'Cari fakta ilmiah, riset, atau tips kesehatan',
-                      onChanged: (val) {
-                        setState(() {
-                          _searchQuery = val.trim();
-                        });
-                      },
-                      onClear: () {
-                        setState(() {
-                          _searchQuery = '';
-                        });
-                      },
+                        const SizedBox(height: 16),
+
+                        // Kategori Pills / Chips
+                        _buildCategoryPills(),
+
+                        const SizedBox(height: 20),
+
+                        // Kartu Artikel Utama (Card Tipe 2)
+                        if (_shouldShowFeatured) ...[
+                          AppCard.type2(
+                            title: _featuredArticle.title,
+                            description: _featuredArticle.description,
+                            imageUrl: _featuredArticle.imageUrl,
+                            authorName: _featuredArticle.authorName,
+                            authorInitials: _featuredArticle.authorInitials,
+                            timeAgo: _featuredArticle.timeAgo,
+                            isBookmarked: _featuredArticle.isBookmarked,
+                            onBookmarkTap: _toggleFeaturedBookmark,
+                            onTap: () {
+                              // Action buka detail artikel
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+
+                        // Seksi "Tahukah Kamu?"
+                        _buildDidYouKnowSection(),
+
+                        const SizedBox(height: 24),
+
+                        // Seksi "Artikel Pilihan" (Card Tipe 4)
+                        _buildFeaturedArticlesSection(),
+
+                        // Jarak bawah agar kartu tidak tertutup floating bottom bar
+                        const SizedBox(height: 90),
+                      ],
                     ),
-
-                    const SizedBox(height: 16),
-
-                    // Kategori Pills / Chips
-                    _buildCategoryPills(),
-
-                    const SizedBox(height: 20),
-
-                    // Kartu Artikel Utama (Card Tipe 2)
-                    if (_shouldShowFeatured) ...[
-                      AppCard.type2(
-                        title: _featuredArticle.title,
-                        description: _featuredArticle.description,
-                        imageUrl: _featuredArticle.imageUrl,
-                        authorName: _featuredArticle.authorName,
-                        authorInitials: _featuredArticle.authorInitials,
-                        timeAgo: _featuredArticle.timeAgo,
-                        isBookmarked: _featuredArticle.isBookmarked,
-                        onBookmarkTap: _toggleFeaturedBookmark,
-                        onTap: () {
-                          // Action buka detail artikel
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-
-                    // Seksi "Tahukah Kamu?"
-                    _buildDidYouKnowSection(),
-
-                    const SizedBox(height: 24),
-
-                    // Seksi "Artikel Pilihan" (Card Tipe 4)
-                    _buildFeaturedArticlesSection(),
-
-                    // Jarak bawah agar kartu tidak tertutup floating bottom bar
-                    const SizedBox(height: 90),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -278,7 +288,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
       children: [
         // Background Image Wanita & Makanan Sehat
         SizedBox(
-          height: 260,
+          height: 275,
           width: screenWidth,
           child: Image.network(
             'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1200&auto=format&fit=crop&q=80',
@@ -293,7 +303,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
 
         // Gradient Overlay (Gelap di kiri-atas untuk keterbacaan teks maksimal)
         Container(
-          height: 260,
+          height: 275,
           width: screenWidth,
           decoration: BoxDecoration(
             gradient: LinearGradient(
