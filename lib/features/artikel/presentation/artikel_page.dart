@@ -10,10 +10,7 @@ import '../models/article_item.dart';
 class ArtikelPage extends StatefulWidget {
   final bool showBottomBar;
 
-  const ArtikelPage({
-    super.key,
-    this.showBottomBar = true,
-  });
+  const ArtikelPage({super.key, this.showBottomBar = true});
 
   @override
   State<ArtikelPage> createState() => _ArtikelPageState();
@@ -134,11 +131,15 @@ class _ArtikelPageState extends State<ArtikelPage> {
 
   List<ArticleItem> get _filteredArticles {
     return _articles.where((item) {
-      final matchesCategory = _selectedCategory == 'Terbaru' ||
-          item.category.toLowerCase().contains(_selectedCategory.toLowerCase()) ||
+      final matchesCategory =
+          _selectedCategory == 'Terbaru' ||
+          item.category.toLowerCase().contains(
+            _selectedCategory.toLowerCase(),
+          ) ||
           (_selectedCategory == 'Tips Kesehatan' &&
               item.category.toLowerCase().contains('tips'));
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           item.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           item.category.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           item.authorName.toLowerCase().contains(_searchQuery.toLowerCase());
@@ -148,20 +149,20 @@ class _ArtikelPageState extends State<ArtikelPage> {
 
   bool get _shouldShowFeatured {
     if (_searchQuery.isNotEmpty) {
-      return _featuredArticle.title
-              .toLowerCase()
-              .contains(_searchQuery.toLowerCase()) ||
-          _featuredArticle.description
-              .toLowerCase()
-              .contains(_searchQuery.toLowerCase()) ||
-          _featuredArticle.authorName
-              .toLowerCase()
-              .contains(_searchQuery.toLowerCase());
+      return _featuredArticle.title.toLowerCase().contains(
+            _searchQuery.toLowerCase(),
+          ) ||
+          _featuredArticle.description.toLowerCase().contains(
+            _searchQuery.toLowerCase(),
+          ) ||
+          _featuredArticle.authorName.toLowerCase().contains(
+            _searchQuery.toLowerCase(),
+          );
     }
     if (_selectedCategory == 'Terbaru') return true;
-    return _featuredArticle.category
-        .toLowerCase()
-        .contains(_selectedCategory.toLowerCase());
+    return _featuredArticle.category.toLowerCase().contains(
+      _selectedCategory.toLowerCase(),
+    );
   }
 
   @override
@@ -183,9 +184,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   color: Color(0xFFFBFBFB),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(28),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
                 ),
                 padding: const EdgeInsets.only(top: 20),
                 child: Align(
@@ -198,7 +197,8 @@ class _ArtikelPageState extends State<ArtikelPage> {
                         // Search Bar dari Shared Component
                         AppSearchBar(
                           controller: _searchController,
-                          hintText: 'Cari fakta ilmiah, riset, atau tips kesehatan',
+                          hintText:
+                              'Cari fakta ilmiah, riset, atau tips kesehatan',
                           onChanged: (val) {
                             setState(() {
                               _searchQuery = val.trim();
@@ -244,8 +244,8 @@ class _ArtikelPageState extends State<ArtikelPage> {
                         // Seksi "Artikel Pilihan" (Card Tipe 4)
                         _buildFeaturedArticlesSection(),
 
-                        // Jarak bawah agar kartu tidak tertutup floating bottom bar
-                        const SizedBox(height: 90),
+                        // Jarak bawah agar kartu pas di atas floating bottom bar
+                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
@@ -294,9 +294,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
             'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1200&auto=format&fit=crop&q=80',
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) {
-              return Container(
-                color: const Color(0xFF1E293B),
-              );
+              return Container(color: const Color(0xFF1E293B));
             },
           ),
         ),
@@ -322,7 +320,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
         SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 92, 20, 20),
             child: SizedBox(
               width: screenWidth * 0.72,
               child: Column(
@@ -395,9 +393,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
                   style: AppTypography.plusJakartaSans(
                     fontSize: 12.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected
-                        ? Colors.white
-                        : const Color(0xFF475569),
+                    color: isSelected ? Colors.white : const Color(0xFF475569),
                   ),
                 ),
               ),
