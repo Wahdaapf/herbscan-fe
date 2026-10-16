@@ -207,16 +207,16 @@ class _ScanButtonState extends State<_ScanButton> {
           scale: _isPressed ? 0.94 : 1.0,
           duration: const Duration(milliseconds: 120),
           child: Container(
-            width: 56,
-            height: 56,
+            width: 58,
+            height: 58,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  AppColors.mainGreen,
-                  AppColors.midGreen,
+                  Color(0xFF106A39),
+                  Color(0xFF66BB6A),
                 ],
               ),
               boxShadow: [
