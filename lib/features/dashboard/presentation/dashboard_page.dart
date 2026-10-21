@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:herbscan/features/artikel/models/article_item.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/icons/app_scan_icon.dart';
@@ -474,7 +475,21 @@ class _DashboardPageState extends State<DashboardPage> {
             'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
           ),
           onTap: () {
-            // Aksi membuka detail artikel
+            context.push(
+              '/artikel/detail',
+              extra: ArticleItem(
+                id: 'art_1',
+                title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
+                category: 'Tips Dokter',
+                authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
+                imageUrl:
+                    'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80',
+                timeAgo: '8 Menit Lalu',
+                isBookmarked: _bookmarkedArticles.contains(
+                  'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
+                ),
+              ),
+            );
           },
         ),
         const SizedBox(height: 12),
@@ -486,7 +501,7 @@ class _DashboardPageState extends State<DashboardPage> {
           title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
           authorName: 'Prof. Dr. dr. Hartono, M.Si.',
           imageUrl:
-              'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&auto=format&fit=crop&q=80',
+              'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
           isBookmarked: _bookmarkedArticles.contains(
             'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
           ),
@@ -494,7 +509,21 @@ class _DashboardPageState extends State<DashboardPage> {
             'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
           ),
           onTap: () {
-            // Aksi membuka detail artikel
+            context.push(
+              '/artikel/detail',
+              extra: ArticleItem(
+                id: 'art_2',
+                title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
+                category: 'Uji Klinis',
+                authorName: 'Prof. Dr. dr. Hartono, M.Si.',
+                imageUrl:
+                    'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
+                timeAgo: '3 Hari Lalu',
+                isBookmarked: _bookmarkedArticles.contains(
+                  'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
+                ),
+              ),
+            );
           },
         ),
       ],

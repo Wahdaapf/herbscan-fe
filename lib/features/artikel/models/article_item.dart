@@ -9,6 +9,7 @@ class ArticleItem {
   final String timeAgo;
   final bool isBookmarked;
   final bool isFeatured;
+  final String? content;
 
   const ArticleItem({
     required this.id,
@@ -21,6 +22,7 @@ class ArticleItem {
     this.timeAgo = '8 Menit Lalu',
     this.isBookmarked = false,
     this.isFeatured = false,
+    this.content,
   });
 
   ArticleItem copyWith({
@@ -34,6 +36,7 @@ class ArticleItem {
     String? timeAgo,
     bool? isBookmarked,
     bool? isFeatured,
+    String? content,
   }) {
     return ArticleItem(
       id: id ?? this.id,
@@ -46,6 +49,7 @@ class ArticleItem {
       timeAgo: timeAgo ?? this.timeAgo,
       isBookmarked: isBookmarked ?? this.isBookmarked,
       isFeatured: isFeatured ?? this.isFeatured,
+      content: content ?? this.content,
     );
   }
 }

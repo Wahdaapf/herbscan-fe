@@ -5,7 +5,9 @@ import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
 import '../features/katalog/presentation/katalog_page.dart';
 import '../features/bookmark/presentation/bookmark_page.dart';
+import '../features/artikel/models/article_item.dart';
 import '../features/artikel/presentation/artikel_page.dart';
+import '../features/detail_artikel/presentation/detail_artikel_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -30,6 +32,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/artikel',
         builder: (context, state) => const ArtikelPage(),
+      ),
+      GoRoute(
+        path: '/artikel/detail',
+        builder: (context, state) {
+          final article = state.extra as ArticleItem?;
+          final id = state.uri.queryParameters['id'];
+          return DetailArtikelPage(article: article, articleId: id);
+        },
+      ),
+      GoRoute(
+        path: '/detail-artikel',
+        builder: (context, state) {
+          final article = state.extra as ArticleItem?;
+          final id = state.uri.queryParameters['id'];
+          return DetailArtikelPage(article: article, articleId: id);
+        },
       ),
       GoRoute(
         path: '/bookmark',

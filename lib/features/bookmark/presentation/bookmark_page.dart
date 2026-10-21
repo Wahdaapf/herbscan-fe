@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:herbscan/features/artikel/models/article_item.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
@@ -333,7 +334,18 @@ class _BookmarkPageState extends State<BookmarkPage> {
               isBookmarked: article.isBookmarked,
               onBookmarkTap: () => _toggleArticleBookmark(article.id),
               onTap: () {
-                // Aksi membuka detail artikel
+                context.push(
+                  '/artikel/detail',
+                  extra: ArticleItem(
+                    id: article.id,
+                    title: article.title,
+                    category: article.category,
+                    authorName: article.authorName,
+                    imageUrl: article.imageUrl,
+                    timeAgo: article.timeAgo,
+                    isBookmarked: article.isBookmarked,
+                  ),
+                );
               },
             ),
           );

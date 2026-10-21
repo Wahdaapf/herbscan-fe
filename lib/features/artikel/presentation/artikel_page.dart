@@ -68,6 +68,10 @@ class _ArtikelPageState extends State<ArtikelPage> {
       timeAgo: '8 Menit Lalu',
       isBookmarked: false,
       isFeatured: true,
+      content:
+          'Tanaman pegagan (*Centella asiatica*) telah lama dikenal dalam pengobatan tradisional Nusantara dan Ayurveda. **Kajian preklinis terbaru** membuktikan bahwa ekstrak terstandar yang kaya akan senyawa *asiatikosida* dan *madekasosida* memicu **neurogenesis** pada hippocampus otak.\n\n'
+          'Senyawa flavonoid aktif pada pegagan berperan sebagai antioksidan kuat yang melindungi membran sel neuron dari stres oksidatif dan penumpukan plak amiloid-beta. Hal ini memperlambat proses penuaan dini sel otak dan membantu meningkatkan konsentrasi secara signifikan.\n\n'
+          '> Catatan Dokter: Penggunaan herbal pegagan sebaiknya dikonsumsi dengan dosis terukur (300-500 mg ekstrak kering per hari) dan diseduh dengan air bersuhu 70°C–80°C agar kandungan bioaktif tidak rusak.',
     );
 
     _articles = [
@@ -77,9 +81,12 @@ class _ArtikelPageState extends State<ArtikelPage> {
         category: 'Tips Dokter',
         authorName: 'dr. Burhanuddin Ihsan S.Pk, M.Si.',
         imageUrl:
-            'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=400&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80',
         timeAgo: '8 Menit Lalu',
         isBookmarked: false,
+        content:
+            'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat quod quibusdam blanditiis minus veniam eos ullamco facere quo labore mollit facilis distinctio quis minus tempor blanditiis qui qui in quo omnis cumque assumenda nihil quo eligendi et atque autem dolore laborum sunt proident qui pariatur odio quis ducimus tempor dolore pariatur excepturi facilis in sint sit irure non pariatur ut iusto ea occaecat incididunt ut nulla et quidem et nam veniam id maxime non ut proident irure quis consequat velit occaecat in cumque temporibus dolor\n\n'
+            'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat quod quibusdam blanditiis minus veniam eos ullamco facere quo labore mollit facilis distinctio quis minus tempor blanditiis qui qui in quo omnis cumque assumenda nihil quo eligendi et atque autem dolore laborum sunt proident qui pariatur odio quis ducimus tempor dolore pariatur excepturi facilis in sint sit irure non pariatur ut iusto ea occaecat incididunt ut nulla et quidem et nam veniam id maxime non ut proident irure quis consequat velit occaecat in cumque temporibus dolor',
       ),
       const ArticleItem(
         id: 'art_2',
@@ -87,9 +94,12 @@ class _ArtikelPageState extends State<ArtikelPage> {
         category: 'Uji Klinis',
         authorName: 'Prof. Dr. dr. Hartono, M.Si.',
         imageUrl:
-            'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
         timeAgo: '3 Hari Lalu',
         isBookmarked: false,
+        content:
+            'Universitas Sebelas Maret (UNS) Surakarta secara resmi diresmikan sebagai pusat riset dan hilirisasi fitofarmaka unggulan di Indonesia. Fasilitas ini menggabungkan uji in vitro, uji in vivo, hingga tahap **uji klinis fase III**.\n\n'
+            'Riset difokuskan pada standarisasi ekstrak rimpang herbal asli nusantara seperti **Curcuma xanthorrhiza** (temulawak) dan **Zingiber officinale** (jahe merah) guna menghasilkan fitofarmaka berdaya saing global.',
       ),
       const ArticleItem(
         id: 'art_3',
@@ -97,9 +107,11 @@ class _ArtikelPageState extends State<ArtikelPage> {
         category: 'Uji Klinis',
         authorName: 'Prof. Dr. dr. Hartono, M.Si.',
         imageUrl:
-            'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80',
         timeAgo: '3 Hari Lalu',
         isBookmarked: false,
+        content:
+            'Pengembangan obat herbal terstandar membutuhkan sinergi multi-disiplin antara farmakologi, bioteknologi, dan dunia klinis modern. Melalui standarisasi senyawa bioaktif, herbal Indonesia siap menjadi alternatif terapi primer.',
       ),
     ];
   }
@@ -230,7 +242,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
                             isBookmarked: _featuredArticle.isBookmarked,
                             onBookmarkTap: _toggleFeaturedBookmark,
                             onTap: () {
-                              // Action buka detail artikel
+                              context.push('/artikel/detail', extra: _featuredArticle);
                             },
                           ),
                           const SizedBox(height: 24),
@@ -556,7 +568,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
                 isBookmarked: art.isBookmarked,
                 onBookmarkTap: () => _toggleArticleBookmark(art.id),
                 onTap: () {
-                  // Action detail artikel
+                  context.push('/artikel/detail', extra: art);
                 },
               );
             },
