@@ -1,101 +1,231 @@
+import '../../../core/constants/app_env.dart';
+
+/// Model untuk detail setiap manfaat/khasiat dalam array "benefit"
+class HerbBenefitItem {
+  final String icon;
+  final String name;
+  final String description;
+
+  const HerbBenefitItem({
+    required this.icon,
+    required this.name,
+    required this.description,
+  });
+
+  factory HerbBenefitItem.fromJson(dynamic json) {
+    if (json is Map<String, dynamic>) {
+      return HerbBenefitItem(
+        icon: json['icon']?.toString() ?? '',
+        name: json['name']?.toString() ?? '',
+        description: json['description']?.toString() ?? '',
+      );
+    } else if (json is Map) {
+      return HerbBenefitItem(
+        icon: json['icon']?.toString() ?? '',
+        name: json['name']?.toString() ?? '',
+        description: json['description']?.toString() ?? '',
+      );
+    } else {
+      // Fallback jika format lama berupa string
+      return HerbBenefitItem(
+        icon: 'sparkles',
+        name: json?.toString() ?? '',
+        description: '',
+      );
+    }
+  }
+
+  Map<String, dynamic> toJson() => {
+        'icon': icon,
+        'name': name,
+        'description': description,
+      };
+}
+
+/// Model untuk langkah-langkah pengolahan dalam "recommendation.step"
+class HerbStepItem {
+  final int stepNumber;
+  final String name;
+  final String description;
+
+  const HerbStepItem({
+    required this.stepNumber,
+    required this.name,
+    required this.description,
+  });
+
+  factory HerbStepItem.fromJson(Map<String, dynamic> json) {
+    return HerbStepItem(
+      stepNumber: json['step_number'] is int
+          ? json['step_number'] as int
+          : int.tryParse(json['step_number']?.toString() ?? '1') ?? 1,
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'step_number': stepNumber,
+        'name': name,
+        'description': description,
+      };
+}
+
+/// Model untuk rekomendasi pengolahan/resep dalam objek "recommendation"
+class HerbRecommendationItem {
+  final String name;
+  final String description;
+  final String warning;
+  final List<HerbStepItem> steps;
+
+  const HerbRecommendationItem({
+    required this.name,
+    required this.description,
+    required this.warning,
+    required this.steps,
+  });
+
+  factory HerbRecommendationItem.fromJson(Map<String, dynamic> json) {
+    final List<HerbStepItem> stepList = [];
+    if (json['step'] is List) {
+      for (final s in json['step']) {
+        if (s is Map<String, dynamic>) {
+          stepList.add(HerbStepItem.fromJson(s));
+        } else if (s is Map) {
+          stepList.add(HerbStepItem.fromJson(Map<String, dynamic>.from(s)));
+        }
+      }
+    }
+
+    return HerbRecommendationItem(
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      warning: json['warning']?.toString() ?? '',
+      steps: stepList,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'description': description,
+        'warning': warning,
+        'step': steps.map((e) => e.toJson()).toList(),
+      };
+}
+
+/// Model Utama Tanaman Herbal (Menyesuaikan Skema Lengkap Firebase & API)
 class HerbItem {
   final String id;
   final String name;
   final String latinName;
+  final String? kategoriId;
   final String? family;
   final String? description;
-  final List<String> benefits;
-  final String? usage;
-  final bool isHerbal;
   final List<String> tags;
+  final List<HerbBenefitItem> benefits;
+  final HerbRecommendationItem? recommendation;
+  final String? youtube;
+  final String image;
   final String imageUrl;
   final List<String> categories;
   final bool isBookmarked;
+  final bool isHerbal;
 
   const HerbItem({
     required this.id,
     required this.name,
     required this.latinName,
+    this.kategoriId,
     this.family,
     this.description,
+    this.tags = const [],
     this.benefits = const [],
-    this.usage,
-    this.isHerbal = true,
-    required this.tags,
+    this.recommendation,
+    this.youtube,
+    required this.image,
     required this.imageUrl,
-    required this.categories,
+    this.categories = const ['Semua'],
     this.isBookmarked = false,
+    this.isHerbal = true,
   });
 
   String get classId => id;
 
-  /// Mapping foto herbal berkualitas tinggi berdasarkan class_id
-  static const Map<String, String> defaultImages = {
-    'belimbing_wuluh':
-        'https://images.unsplash.com/photo-1546842931-886c185b4c8c?w=400&auto=format&fit=crop&q=80',
-    'jambu_biji':
-        'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
-    'jeruk_nipis':
-        'https://images.unsplash.com/photo-1590502593747-42a996133562?w=400&auto=format&fit=crop&q=80',
-    'kemangi':
-        'https://images.unsplash.com/photo-1608686207856-001b95cf60ca?w=400&auto=format&fit=crop&q=80',
-    'lidah_buaya':
-        'https://images.unsplash.com/photo-1596547609652-9cf5d8d76921?w=400&auto=format&fit=crop&q=80',
-    'nangka':
-        'https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?w=400&auto=format&fit=crop&q=80',
-    'pandan':
-        'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=400&auto=format&fit=crop&q=80',
-    'pepaya':
-        'https://images.unsplash.com/photo-1545241047-6083a3684587?w=400&auto=format&fit=crop&q=80',
-    'seledri':
-        'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400&auto=format&fit=crop&q=80',
-    'sirih':
-        'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
-  };
+  /// Helper untuk mengambil nama khasiat dalam bentuk list string sederhana
+  List<String> get benefitNames => benefits.map((b) => b.name).toList();
 
-  /// Factory untuk mem-parsing data JSON dari API /api/plants
+  /// Factory untuk mem-parsing data JSON dari Firebase / API
   factory HerbItem.fromJson(Map<String, dynamic> json) {
-    final rawId = json['class_id'] ?? json['id'] ?? '';
-    final rawName = json['name'] ?? '';
-    final rawLatinName = json['latin_name'] ?? json['latinName'] ?? '';
-    final rawFamily = json['family'] as String?;
-    final rawDescription = json['description'] as String?;
-    final rawUsage = json['usage'] as String?;
-    final isHerbal = json['is_herbal'] as bool? ?? true;
+    final rawId = (json['class_id'] ?? json['id'] ?? '').toString();
+    final rawName = json['name']?.toString() ?? '';
+    final rawLatinName =
+        (json['latin_name'] ?? json['latinName'])?.toString() ?? '';
+    final rawKategoriId = json['kategori_id']?.toString();
+    final rawFamily = json['family']?.toString();
+    final rawDescription = json['description']?.toString();
+    final rawYoutube = json['youtube']?.toString();
 
-    // Parsing benefits
-    final List<String> benefits = [];
-    if (json['benefits'] is List) {
-      for (final b in json['benefits']) {
-        if (b != null) benefits.add(b.toString());
+    // 1. Parsing Tag (Array String)
+    final List<String> tagList = [];
+    final rawTags = json['tag'] ?? json['tags'];
+    if (rawTags is List) {
+      for (final t in rawTags) {
+        if (t != null && t.toString().trim().isNotEmpty) {
+          tagList.add(t.toString().trim());
+        }
       }
     }
 
-    // Tentukan tags (dari benefits pertama atau default)
-    List<String> tags = [];
-    if (json['tags'] is List) {
-      tags = (json['tags'] as List).map((e) => e.toString()).toList();
-    } else if (benefits.isNotEmpty) {
-      tags = benefits.take(3).map((b) {
-        // Ambil frasa singkat jika terlalu panjang
-        if (b.length > 20) {
-          final words = b.split(' ');
-          return words.take(2).join(' ');
+    // 2. Parsing Benefit (Array Objek icon, name, description)
+    final List<HerbBenefitItem> benefitList = [];
+    final rawBenefits = json['benefit'] ?? json['benefits'];
+    if (rawBenefits is List) {
+      for (final b in rawBenefits) {
+        if (b != null) {
+          benefitList.add(HerbBenefitItem.fromJson(b));
         }
-        return b;
-      }).toList();
-    } else {
-      tags = ['Herbal Alami', 'Antioksidan'];
+      }
     }
 
-    // Tentukan kategori otomatis berdasarkan khasiat/deskripsi
-    final fullText = '$rawName ${rawDescription ?? ''} ${benefits.join(' ')}'.toLowerCase();
+    // 3. Parsing Recommendation (Objek name, description, warning, step)
+    HerbRecommendationItem? recItem;
+    if (json['recommendation'] is Map<String, dynamic>) {
+      recItem = HerbRecommendationItem.fromJson(
+        json['recommendation'] as Map<String, dynamic>,
+      );
+    } else if (json['recommendation'] is Map) {
+      recItem = HerbRecommendationItem.fromJson(
+        Map<String, dynamic>.from(json['recommendation'] as Map),
+      );
+    }
+
+    // 4. Parsing Image & ImageUrl
+    final rawImage = (json['image'] ?? json['image_url'] ?? json['imageUrl'])
+            ?.toString()
+            .trim() ??
+        'jahe.jpg';
+    final imageUrl = AppEnv.uploadUrl(rawImage);
+
+    // 5. Status Herbal
+    final isHerbal = (json['is_herbal'] as bool?) ??
+        (rawKategoriId != 'bukan_herbal' && rawId != 'bukan_herbal');
+
+    // 6. Penentuan Kategori Filter UI (Semua, Imunitas, Diabetes, Kolesterol, Darah Tinggi, Pencernaan, Batuk & Flu)
+    final fullText = [
+      rawName,
+      rawLatinName,
+      tagList.join(' '),
+      benefitList.map((b) => '${b.name} ${b.description}').join(' '),
+      rawDescription ?? '',
+    ].join(' ').toLowerCase();
+
     final Set<String> categories = {'Semua'};
 
     if (fullText.contains('imun') ||
         fullText.contains('antioksidan') ||
         fullText.contains('tahan tubuh') ||
-        fullText.contains('trombosit')) {
+        fullText.contains('trombosit') ||
+        fullText.contains('dbd')) {
       categories.add('Imunitas');
     }
     if (fullText.contains('diabetes') ||
@@ -110,43 +240,44 @@ class HerbItem {
     }
     if (fullText.contains('darah tinggi') ||
         fullText.contains('hipertensi') ||
-        fullText.contains('tekanan darah')) {
+        fullText.contains('tekanan darah') ||
+        fullText.contains('tensi')) {
       categories.add('Darah Tinggi');
     }
     if (fullText.contains('cerna') ||
         fullText.contains('diare') ||
         fullText.contains('lambung') ||
         fullText.contains('maag') ||
-        fullText.contains('usus')) {
+        fullText.contains('usus') ||
+        fullText.contains('nafsu makan')) {
       categories.add('Pencernaan');
     }
     if (fullText.contains('flu') ||
         fullText.contains('batuk') ||
         fullText.contains('hidung') ||
         fullText.contains('pernapasan') ||
-        fullText.contains('demam')) {
+        fullText.contains('demam') ||
+        fullText.contains('radang') ||
+        fullText.contains('antiseptik')) {
       categories.add('Batuk & Flu');
     }
 
-    // Gambar: dari API jika ada, atau mapping class_id, atau default
-    final imageUrl = json['image_url'] ??
-        json['imageUrl'] ??
-        defaultImages[rawId] ??
-        'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80';
-
     return HerbItem(
-      id: rawId.toString(),
-      name: rawName.toString(),
-      latinName: rawLatinName.toString(),
+      id: rawId,
+      name: rawName,
+      latinName: rawLatinName,
+      kategoriId: rawKategoriId,
       family: rawFamily,
       description: rawDescription,
-      benefits: benefits,
-      usage: rawUsage,
-      isHerbal: isHerbal,
-      tags: tags,
-      imageUrl: imageUrl.toString(),
+      tags: tagList,
+      benefits: benefitList,
+      recommendation: recItem,
+      youtube: rawYoutube,
+      image: rawImage,
+      imageUrl: imageUrl,
       categories: categories.toList(),
       isBookmarked: json['isBookmarked'] as bool? ?? false,
+      isHerbal: isHerbal,
     );
   }
 
@@ -156,15 +287,18 @@ class HerbItem {
       'class_id': id,
       'name': name,
       'latin_name': latinName,
+      'kategori_id': kategoriId,
       'family': family,
       'description': description,
-      'benefits': benefits,
-      'usage': usage,
-      'is_herbal': isHerbal,
-      'tags': tags,
+      'tag': tags,
+      'benefit': benefits.map((b) => b.toJson()).toList(),
+      'recommendation': recommendation?.toJson(),
+      'youtube': youtube,
+      'image': image,
       'imageUrl': imageUrl,
       'categories': categories,
       'isBookmarked': isBookmarked,
+      'is_herbal': isHerbal,
     };
   }
 
@@ -172,29 +306,35 @@ class HerbItem {
     String? id,
     String? name,
     String? latinName,
+    String? kategoriId,
     String? family,
     String? description,
-    List<String>? benefits,
-    String? usage,
-    bool? isHerbal,
     List<String>? tags,
+    List<HerbBenefitItem>? benefits,
+    HerbRecommendationItem? recommendation,
+    String? youtube,
+    String? image,
     String? imageUrl,
     List<String>? categories,
     bool? isBookmarked,
+    bool? isHerbal,
   }) {
     return HerbItem(
       id: id ?? this.id,
       name: name ?? this.name,
       latinName: latinName ?? this.latinName,
+      kategoriId: kategoriId ?? this.kategoriId,
       family: family ?? this.family,
       description: description ?? this.description,
-      benefits: benefits ?? this.benefits,
-      usage: usage ?? this.usage,
-      isHerbal: isHerbal ?? this.isHerbal,
       tags: tags ?? this.tags,
+      benefits: benefits ?? this.benefits,
+      recommendation: recommendation ?? this.recommendation,
+      youtube: youtube ?? this.youtube,
+      image: image ?? this.image,
       imageUrl: imageUrl ?? this.imageUrl,
       categories: categories ?? this.categories,
       isBookmarked: isBookmarked ?? this.isBookmarked,
+      isHerbal: isHerbal ?? this.isHerbal,
     );
   }
 }

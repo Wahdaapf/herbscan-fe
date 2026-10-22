@@ -33,7 +33,10 @@ class KatalogState {
               item.latinName.toLowerCase().contains(q) ||
               item.tags.any((tag) => tag.toLowerCase().contains(q)) ||
               (item.description != null &&
-                  item.description!.toLowerCase().contains(q));
+                  item.description!.toLowerCase().contains(q)) ||
+              item.benefits.any((b) =>
+                  b.name.toLowerCase().contains(q) ||
+                  b.description.toLowerCase().contains(q));
           return matchesCategory && matchesSearch;
         }).toList();
 
