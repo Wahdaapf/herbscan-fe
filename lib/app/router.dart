@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../features/splash/presentation/splash_page.dart';
@@ -9,15 +10,13 @@ import '../features/artikel/models/article_item.dart';
 import '../features/artikel/presentation/artikel_page.dart';
 import '../features/detail_artikel/presentation/detail_artikel_page.dart';
 import '../features/scan/presentation/scan_page.dart';
+import '../shared/components/navigation/app_bottom_bar.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(
-        path: '/scan',
-        builder: (context, state) => const ScanPage(),
-      ),
+      // 1. Rute Layar Penuh (Di luar Shell / Tanpa Bottom Bar)
       GoRoute(
         path: '/',
         builder: (context, state) => const SplashPage(),
@@ -27,16 +26,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const OnboardingPage(),
       ),
       GoRoute(
-        path: '/dashboard',
-        builder: (context, state) => const DashboardPage(),
-      ),
-      GoRoute(
-        path: '/katalog',
-        builder: (context, state) => const KatalogPage(),
-      ),
-      GoRoute(
-        path: '/artikel',
-        builder: (context, state) => const ArtikelPage(),
+        path: '/scan',
+        builder: (context, state) => const ScanPage(),
       ),
       GoRoute(
         path: '/artikel/detail',
@@ -46,17 +37,76 @@ final routerProvider = Provider<GoRouter>((ref) {
           return DetailArtikelPage(article: article, articleId: id);
         },
       ),
-      GoRoute(
-        path: '/detail-artikel',
-        builder: (context, state) {
-          final article = state.extra as ArticleItem?;
-          final id = state.uri.queryParameters['id'];
-          return DetailArtikelPage(article: article, articleId: id);
+
+      // 2. Shell SPA Tab (Dashboard, Katalog, Artikel, Bookmark)
+      // Menggunakan StatefulShellRoute.indexedStack agar transisi antar tab instan
+      // seperti Single Page Application (React) tanpa efek new page / slide.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return Scaffold(
+            backgroundColor: const Color(0xFFFBFBFB),
+            extendBody: true,
+            body: navigationShell,
+            bottomNavigationBar: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: AppBottomBar(
+                currentIndex: navigationShell.currentIndex,
+                onTap: (index) {
+                  navigationShell.goBranch(
+                    index,
+                    initialLocation: index == navigationShell.currentIndex,
+                  );
+                },
+                onScanTap: () => context.push('/scan'),
+              ),
+            ),
+          );
         },
-      ),
-      GoRoute(
-        path: '/bookmark',
-        builder: (context, state) => const BookmarkPage(),
+        branches: [
+          // Tab 0: Beranda (Dashboard)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/dashboard',
+                builder: (context, state) =>
+                    const DashboardPage(showBottomBar: false),
+              ),
+            ],
+          ),
+
+          // Tab 1: Katalog
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/katalog',
+                builder: (context, state) =>
+                    const KatalogPage(showBottomBar: false),
+              ),
+            ],
+          ),
+
+          // Tab 2: Artikel
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/artikel',
+                builder: (context, state) =>
+                    const ArtikelPage(showBottomBar: false),
+              ),
+            ],
+          ),
+
+          // Tab 3: Bookmark (Tersimpan)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/bookmark',
+                builder: (context, state) =>
+                    const BookmarkPage(showBottomBar: false),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );
