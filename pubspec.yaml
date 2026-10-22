@@ -39,6 +39,8 @@ dependencies:
   dio: ^5.11.1
   shared_preferences: ^2.5.5
   google_fonts: ^6.2.1
+  camera: ^0.12.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

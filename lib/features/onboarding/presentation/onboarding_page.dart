@@ -35,7 +35,7 @@ const List<OnboardingStep> _steps = [
   ),
   OnboardingStep(
     imagePath: 'assets/images/onboarding/3.png',
-    title: 'Rekomendasi Olahan\yang Lengkap',
+    title: 'Rekomendasi Olahan\nYang Lengkap',
     description:
         'Pelajari cara mengolah tanaman herbal menjadi obat alami yang efektif. Dapatkan panduan lengkap dari para ahli herbalogi terpercaya.',
   ),

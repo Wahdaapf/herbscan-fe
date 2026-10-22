@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Aplikasi HerbScan membutuhkan akses kamera untuk memindai daun herbal.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Aplikasi HerbScan membutuhkan akses galeri untuk memilih foto daun herbal.</string>
 </dict>
 </plist>
