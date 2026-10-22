@@ -282,7 +282,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
                   }
                 },
                 onScanTap: () {
-                  // Action scan kamera
+                  context.push('/scan');
                 },
               ),
             )

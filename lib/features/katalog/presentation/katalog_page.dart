@@ -198,6 +198,9 @@ class _KatalogPageState extends State<KatalogPage> {
                     context.go('/bookmark');
                   }
                 },
+                onScanTap: () {
+                  context.push('/scan');
+                },
               ),
             )
           : null,

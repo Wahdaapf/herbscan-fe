@@ -117,7 +117,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   }
                 },
                 onScanTap: () {
-                  // Action scan kamera
+                  context.push('/scan');
                 },
               ),
             )
@@ -252,7 +252,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 const SizedBox(height: 18),
                 InkWell(
                   onTap: () {
-                    // Action tombol scan
+                    context.push('/scan');
                   },
                   borderRadius: BorderRadius.circular(10),
                   child: Container(

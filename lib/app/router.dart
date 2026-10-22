@@ -8,11 +8,16 @@ import '../features/bookmark/presentation/bookmark_page.dart';
 import '../features/artikel/models/article_item.dart';
 import '../features/artikel/presentation/artikel_page.dart';
 import '../features/detail_artikel/presentation/detail_artikel_page.dart';
+import '../features/scan/presentation/scan_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/scan',
+        builder: (context, state) => const ScanPage(),
+      ),
       GoRoute(
         path: '/',
         builder: (context, state) => const SplashPage(),

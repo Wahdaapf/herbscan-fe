@@ -129,6 +129,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
                     context.go('/artikel');
                   }
                 },
+                onScanTap: () {
+                  context.push('/scan');
+                },
               ),
             )
           : null,
