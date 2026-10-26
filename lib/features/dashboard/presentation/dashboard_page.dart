@@ -186,15 +186,11 @@ class _DashboardPageState extends State<DashboardPage> {
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.bannerGradientStart, AppColors.bannerGradientEnd],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        color: const Color(0xFF0F5A31),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: AppColors.bannerGradientStart.withValues(alpha: 0.22),
+            color: const Color(0xFF0F5A31).withValues(alpha: 0.20),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -202,16 +198,38 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
       child: Stack(
         children: [
-          // Botanical line-art leaf pattern watermark matching File 2
-          const Positioned.fill(
-            child: CustomPaint(
-              painter: BotanicalPatternPainter(),
+          // Background Pattern Asset Image
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/pattern.jpg',
+              fit: BoxFit.cover,
+              opacity: const AlwaysStoppedAnimation(0.7),
+              alignment: Alignment.centerRight,
+            ),
+          ),
+
+          // Gradient Overlay to ensure text readability on the left while revealing artwork on the right
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    const Color(0xFF0E562F).withValues(alpha: 0.98),
+                    const Color(0xFF0E562F).withValues(alpha: 0.90),
+                    const Color(0xFF0E562F).withValues(alpha: 0.45),
+                    const Color(0xFF093E20).withValues(alpha: 0.15),
+                  ],
+                  stops: const [0.0, 0.45, 0.72, 1.0],
+                ),
+              ),
             ),
           ),
 
           // Banner Content
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 22),
+            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -222,7 +240,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       'Scan Daun Herbal',
                       style: AppTypography.h2.copyWith(
                         fontSize: 20.5,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: -0.2,
                         height: 1.25,
@@ -240,7 +258,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Text(
                   'Arahkan kamera ke daun herbal untuk\nhasil analisa AI akurasi tinggi dalam\nhitungan detik.',
                   style: AppTypography.bodySmall.copyWith(
@@ -249,7 +267,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 30),
                 InkWell(
                   onTap: () {
                     context.push('/scan');
@@ -265,7 +283,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
