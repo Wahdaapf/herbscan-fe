@@ -46,7 +46,7 @@ class AppBottomBar extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     return SizedBox(
-      height: 56,
+      height: 74,
       child: Center(
         child: SizedBox(
           width: screenWidth * 0.8,
