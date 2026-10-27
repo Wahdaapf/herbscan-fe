@@ -2,20 +2,23 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:herbscan/features/history/models/history_item.dart';
+import 'package:herbscan/features/history/providers/history_provider.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/icons/app_scan_icon.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
 import 'package:image_picker/image_picker.dart';
 
-class ScanPage extends StatefulWidget {
+class ScanPage extends ConsumerStatefulWidget {
   const ScanPage({super.key});
 
   @override
-  State<ScanPage> createState() => _ScanPageState();
+  ConsumerState<ScanPage> createState() => _ScanPageState();
 }
 
-class _ScanPageState extends State<ScanPage>
+class _ScanPageState extends ConsumerState<ScanPage>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   // --- Camera Controller & State ---
   List<CameraDescription> _cameras = [];
@@ -29,6 +32,60 @@ class _ScanPageState extends State<ScanPage>
   bool _isScanning = false;
   double _flipAngle = 0.0;
   Uint8List? _lastCapturedImageBytes;
+
+  int _candidateIndex = 0;
+
+  static const List<Map<String, dynamic>> _herbCandidates = [
+    {
+      'name': 'Daun Kemangi',
+      'latinName': 'Ocimum basilicum L.',
+      'confidence': '94%',
+      'benefits': ['Antioksidan Alami', 'Meningkatkan Imunitas', 'Meredakan Stres'],
+      'imageUrl': 'https://images.unsplash.com/photo-1608686207856-001b95cf60ca?w=400&auto=format&fit=crop&q=80',
+    },
+    {
+      'name': 'Daun Kumis Kucing',
+      'latinName': 'Orthosiphon aristatus',
+      'confidence': '96%',
+      'benefits': ['Infeksi Saluran Kemih', 'Menurunkan Tekanan Darah', 'Asam Urat'],
+      'imageUrl': 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=400&auto=format&fit=crop&q=80',
+    },
+    {
+      'name': 'Daun Jeruk',
+      'latinName': 'Citrus hystrix',
+      'confidence': '91%',
+      'benefits': ['Antibakteri Alami', 'Kesehatan Gigi & Mulut', 'Antiinflamasi'],
+      'imageUrl': 'https://images.unsplash.com/photo-1590005354167-6da97870c757?w=400&auto=format&fit=crop&q=80',
+    },
+    {
+      'name': 'Sambiloto',
+      'latinName': 'Andrographis paniculata',
+      'confidence': '97%',
+      'benefits': ['Meningkatkan Imunitas', 'Menurunkan Demam', 'Antivirus Alami'],
+      'imageUrl': 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
+    },
+    {
+      'name': 'Daun Kelor',
+      'latinName': 'Moringa oleifera',
+      'confidence': '98%',
+      'benefits': ['Superfood Kaya Nutrisi', 'Kaya Antioksidan', 'Menurunkan Gula Darah'],
+      'imageUrl': 'https://images.unsplash.com/photo-1545241047-6083a3684587?w=400&auto=format&fit=crop&q=80',
+    },
+    {
+      'name': 'Daun Sirih',
+      'latinName': 'Piper betle L.',
+      'confidence': '95%',
+      'benefits': ['Antiseptik Alami', 'Mempercepat Penyembuhan Luka', 'Kesehatan Mulut'],
+      'imageUrl': 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&auto=format&fit=crop&q=80',
+    },
+    {
+      'name': 'Daun Mint',
+      'latinName': 'Mentha piperita L.',
+      'confidence': '95%',
+      'benefits': ['Melegakan Saluran Pernapasan', 'Meredakan Masalah Pencernaan', 'Menyegarkan Napas'],
+      'imageUrl': 'https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?w=400&auto=format&fit=crop&q=80',
+    },
+  ];
 
   late final AnimationController _laserController;
   late final Animation<double> _laserAnimation;
@@ -210,15 +267,39 @@ class _ScanPageState extends State<ScanPage>
       if (pickedFile == null) return;
 
       final bytes = await pickedFile.readAsBytes();
+      final imagePath = pickedFile.path;
+
       setState(() {
         _lastCapturedImageBytes = bytes;
       });
 
+      // Pilih kandidat profil tanaman herbal
+      final candidate = _herbCandidates[_candidateIndex % _herbCandidates.length];
+      _candidateIndex++;
+
+      final now = DateTime.now();
+      final formattedDate =
+          '${now.day.toString().padLeft(2, '0')} / ${now.month.toString().padLeft(2, '0')} / ${now.year}';
+
+      // Simpan langsung ke riwayat pemindaian (historyProvider)
+      final historyItem = HistoryItem(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        plantName: candidate['name'] as String,
+        latinName: candidate['latinName'] as String,
+        accuracy: candidate['confidence'] as String,
+        date: formattedDate,
+        timestamp: now,
+        imagePath: imagePath,
+        imageUrl: candidate['imageUrl'] as String?,
+        benefits: List<String>.from(candidate['benefits'] as List),
+      );
+      await ref.read(historyProvider.notifier).addHistoryItem(historyItem);
+
       _showScanResultSheet(
-        plantName: 'Daun Herbal Terpilih',
-        latinName: 'Hasil Pilihan dari Galeri',
-        confidence: '97.4%',
-        benefits: ['Antioksidan Alami', 'Meningkatkan Imunitas', 'Kaya Nutrisi'],
+        plantName: candidate['name'] as String,
+        latinName: candidate['latinName'] as String,
+        confidence: candidate['confidence'] as String,
+        benefits: List<String>.from(candidate['benefits'] as List),
         capturedImageBytes: bytes,
       );
     } catch (e) {
@@ -241,11 +322,13 @@ class _ScanPageState extends State<ScanPage>
     });
 
     Uint8List? capturedBytes;
+    String? capturedPath;
 
     try {
       // Ambil foto menggunakan controller kamera asli
       if (_cameraController != null && _cameraController!.value.isInitialized) {
         final XFile photo = await _cameraController!.takePicture();
+        capturedPath = photo.path;
         capturedBytes = await photo.readAsBytes();
       }
     } catch (e) {
@@ -263,11 +346,33 @@ class _ScanPageState extends State<ScanPage>
       }
     });
 
+    // Pilih kandidat profil tanaman herbal
+    final candidate = _herbCandidates[_candidateIndex % _herbCandidates.length];
+    _candidateIndex++;
+
+    final now = DateTime.now();
+    final formattedDate =
+        '${now.day.toString().padLeft(2, '0')} / ${now.month.toString().padLeft(2, '0')} / ${now.year}';
+
+    // Simpan otomatis ke riwayat pemindaian (historyProvider)
+    final historyItem = HistoryItem(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      plantName: candidate['name'] as String,
+      latinName: candidate['latinName'] as String,
+      accuracy: candidate['confidence'] as String,
+      date: formattedDate,
+      timestamp: now,
+      imagePath: capturedPath,
+      imageUrl: candidate['imageUrl'] as String?,
+      benefits: List<String>.from(candidate['benefits'] as List),
+    );
+    await ref.read(historyProvider.notifier).addHistoryItem(historyItem);
+
     _showScanResultSheet(
-      plantName: 'Daun Herbal Terpindai',
-      latinName: 'Hasil Jepretan Kamera Asli',
-      confidence: '96.2%',
-      benefits: ['Menyaring Udara & Antioksidan', 'Kaya Khasiat Alami', 'Meningkatkan Daya Tahan'],
+      plantName: candidate['name'] as String,
+      latinName: candidate['latinName'] as String,
+      confidence: candidate['confidence'] as String,
+      benefits: List<String>.from(candidate['benefits'] as List),
       capturedImageBytes: capturedBytes ?? _lastCapturedImageBytes,
     );
   }
@@ -523,7 +628,7 @@ class _ScanPageState extends State<ScanPage>
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(ctx);
-                        context.go('/katalog');
+                        context.push('/history');
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.mainGreen,
@@ -534,7 +639,7 @@ class _ScanPageState extends State<ScanPage>
                         ),
                       ),
                       child: Text(
-                        'Lihat Katalog',
+                        'Lihat Riwayat',
                         style: AppTypography.button.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,

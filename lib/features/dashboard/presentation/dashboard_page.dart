@@ -1,13 +1,17 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:herbscan/features/artikel/models/article_item.dart';
+import 'package:herbscan/features/history/models/history_item.dart';
+import 'package:herbscan/features/history/providers/history_provider.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/icons/app_scan_icon.dart';
 import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
 
-class DashboardPage extends StatefulWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   final bool showBottomBar;
 
   const DashboardPage({
@@ -16,10 +20,10 @@ class DashboardPage extends StatefulWidget {
   });
 
   @override
-  State<DashboardPage> createState() => _DashboardPageState();
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage> {
+class _DashboardPageState extends ConsumerState<DashboardPage> {
   String _selectedCategory = 'Semua';
 
   final List<String> _categories = [
@@ -318,37 +322,295 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   // ===========================================================================
-  // 3. Riwayat Pindai Terakhir
+  // 3. Riwayat Pindai Terakhir (Maksimal 2 item sesuai Visual Mockup Gambar 2)
   // ===========================================================================
   Widget _buildRecentScansSection() {
+    final historyList = ref.watch(historyProvider);
+    final recentScans = historyList.take(2).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Riwayat Pindai Terakhir',
-          style: AppTypography.h3.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+        // Baris Header: "Riwayat Pindai Terakhir" & "Lihat Semuanya ↗"
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              'Riwayat Pindai Terakhir',
+              style: AppTypography.h3.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            InkWell(
+              onTap: () {
+                context.push('/history');
+              },
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Lihat Semuanya',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.mutedText,
+                      ),
+                    ),
+                    const SizedBox(width: 3),
+                    const Icon(
+                      Icons.arrow_outward_rounded,
+                      size: 14,
+                      color: AppColors.mutedText,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        AppCard.type5(
-          title: 'Daun Kemangi',
-          subtitle: 'Ocimum basilicum L.',
-          accuracy: '90%',
-          onTap: () {
-            // Aksi melihat detail hasil pindai
-          },
-        ),
-        const SizedBox(height: 10),
-        AppCard.type5(
-          title: 'Daun Kumis Kucing',
-          subtitle: 'Orthosiphon aristatus',
-          accuracy: '96%',
-          onTap: () {
-            // Aksi melihat detail hasil pindai
-          },
-        ),
+
+        // Daftar Kartu Riwayat (Hanya 2 item teratas)
+        if (recentScans.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFECEFF2)),
+            ),
+            child: Center(
+              child: Text(
+                'Belum ada riwayat pindai. Ketuk tombol Scan untuk memulai.',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.mutedText,
+                ),
+              ),
+            ),
+          )
+        else
+          ...List.generate(recentScans.length, (index) {
+            final item = recentScans[index];
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: index < recentScans.length - 1 ? 10 : 0,
+              ),
+              child: AppCard.type5(
+                title: item.plantName,
+                subtitle: item.latinName,
+                accuracy: item.accuracy,
+                onTap: () => _showScanDetailModal(item),
+              ),
+            );
+          }),
       ],
+    );
+  }
+
+  /// Modal detail hasil pindai saat kartu riwayat di beranda diketuk
+  void _showScanDetailModal(HistoryItem item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (item.imagePath != null && item.imagePath!.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 180,
+                    child: Image.file(
+                      File(item.imagePath!),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          item.imageUrl != null
+                              ? Image.network(item.imageUrl!, fit: BoxFit.cover)
+                              : const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ] else if (item.imageUrl != null && item.imageUrl!.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 180,
+                    child: Image.network(
+                      item.imageUrl!,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.mainGreen.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.eco_rounded,
+                        color: AppColors.mainGreen,
+                        size: 26,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.plantName,
+                          style: AppTypography.h3.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          item.latinName,
+                          style: AppTypography.bodySmall.copyWith(
+                            fontStyle: FontStyle.italic,
+                            color: AppColors.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentGreen.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      'Akurasi ${item.accuracy}',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.accuracyGreen,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (item.benefits.isNotEmpty) ...[
+                Text(
+                  'Khasiat Alami:',
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: item.benefits.map((b) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F6F2),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFD6E6D8)),
+                      ),
+                      child: Text(
+                        b,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.mainGreen,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 20),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        side: const BorderSide(color: Color(0xFFD0D7D1)),
+                      ),
+                      child: Text(
+                        'Tutup',
+                        style: AppTypography.button.copyWith(
+                          color: AppColors.bodyText,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        context.push('/history');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.mainGreen,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        'Lihat Riwayat',
+                        style: AppTypography.button.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

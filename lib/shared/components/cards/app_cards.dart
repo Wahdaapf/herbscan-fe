@@ -1,9 +1,11 @@
+import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../colors/app_colors.dart';
 import '../typography/app_typography.dart';
 
 // =============================================================================
-// APP CARDS - Kumpulan Komponen Card Reusable (Tipe 1 - 4)
+// APP CARDS - Kumpulan Komponen Card Reusable (Tipe 1 - 6)
 // =============================================================================
 
 /// Kelas pembungkus untuk mempermudah pemanggilan kartu berdasarkan tipenya:
@@ -11,7 +13,8 @@ import '../typography/app_typography.dart';
 /// - [AppCard.type2] : Kartu Artikel Vertikal Besar
 /// - [AppCard.type3] : Kartu Tanaman Horizontal
 /// - [AppCard.type4] : Kartu Artikel Horizontal
-/// - [AppCard.type5] : Kartu Riwayat Pindai (Scan History / Akurasi)
+/// - [AppCard.type5] : Kartu Riwayat Pindai (Scan History / Akurasi Ringkas)
+/// - [AppCard.type6] : Kartu Riwayat Pindai Lengkap (Foto, Nama, Akurasi, Tanggal)
 class AppCard {
   static Widget type1({
     Key? key,
@@ -133,6 +136,32 @@ class AppCard {
       accuracyLabel: accuracyLabel,
       icon: icon,
       iconBackgroundColor: iconBackgroundColor,
+      onTap: onTap,
+    );
+  }
+
+  static Widget type6({
+    Key? key,
+    required String title,
+    required String subtitle,
+    required String accuracy,
+    required String date,
+    String? imageUrl,
+    String? imagePath,
+    Uint8List? imageBytes,
+    String accuracyLabel = 'Tingkat Akurasi',
+    VoidCallback? onTap,
+  }) {
+    return AppCard6(
+      key: key,
+      title: title,
+      subtitle: subtitle,
+      accuracy: accuracy,
+      date: date,
+      imageUrl: imageUrl,
+      imagePath: imagePath,
+      imageBytes: imageBytes,
+      accuracyLabel: accuracyLabel,
       onTap: onTap,
     );
   }
@@ -930,6 +959,186 @@ class AppCard5 extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// TIPE 6: Kartu Riwayat Pindai Penuh (Full Scan History Card dengan Thumbnail & Tanggal)
+// =============================================================================
+
+/// [AppCard6]: Kartu riwayat pemindaian lengkap (History Page).
+/// Menampilkan foto jepretan kamera/galeri di sisi kiri, nama herbal & nama latin di tengah,
+/// serta persentase akurasi dan tanggal pemindaian di sisi kanan.
+class AppCard6 extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String accuracy;
+  final String date;
+  final String? imageUrl;
+  final String? imagePath;
+  final Uint8List? imageBytes;
+  final String accuracyLabel;
+  final VoidCallback? onTap;
+
+  const AppCard6({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.accuracy,
+    required this.date,
+    this.imageUrl,
+    this.imagePath,
+    this.imageBytes,
+    this.accuracyLabel = 'Tingkat Akurasi',
+    this.onTap,
+  });
+
+  Widget _buildThumbnail() {
+    if (imageBytes != null) {
+      return Image.memory(
+        imageBytes!,
+        fit: BoxFit.cover,
+      );
+    }
+    if (imagePath != null && imagePath!.isNotEmpty) {
+      final file = File(imagePath!);
+      if (file.existsSync()) {
+        return Image.file(
+          file,
+          fit: BoxFit.cover,
+        );
+      }
+    }
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return _buildNetworkImage(imageUrl!);
+    }
+    return Container(
+      color: AppColors.mainGreen.withValues(alpha: 0.12),
+      child: const Center(
+        child: Icon(
+          Icons.eco_rounded,
+          color: AppColors.mainGreen,
+          size: 28,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFECEFF2),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // 1. Thumbnail Foto Daun Kotak dengan Sudut Rounded
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 68,
+                  height: 68,
+                  child: _buildThumbnail(),
+                ),
+              ),
+              const SizedBox(width: 14),
+
+              // 2. Judul & Nama Latin Tanaman
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.titleText,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.mutedText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+
+              // 3. Kolom Kanan: Tingkat Akurasi (atas) & Tanggal Pindai (bawah)
+              SizedBox(
+                height: 68,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          accuracyLabel,
+                          style: AppTypography.plusJakartaSans(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.accuracyGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          accuracy,
+                          style: AppTypography.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF094E27),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      date,
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

@@ -9,6 +9,7 @@ import '../features/bookmark/presentation/bookmark_page.dart';
 import '../features/artikel/models/article_item.dart';
 import '../features/artikel/presentation/artikel_page.dart';
 import '../features/detail_artikel/presentation/detail_artikel_page.dart';
+import '../features/history/presentation/history_page.dart';
 import '../features/scan/presentation/scan_page.dart';
 import '../shared/components/navigation/app_bottom_bar.dart';
 
@@ -28,6 +29,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/scan',
         builder: (context, state) => const ScanPage(),
+      ),
+      GoRoute(
+        path: '/history',
+        builder: (context, state) => const HistoryPage(),
       ),
       GoRoute(
         path: '/artikel/detail',
