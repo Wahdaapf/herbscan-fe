@@ -108,7 +108,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
 
                 // Padding bawah agar kartu terakhir tidak tertutup floating bottom bar
                 const SliverToBoxAdapter(
-                  child: SizedBox(height: 90),
+                  child: SizedBox(height: 120),
                 ),
               ],
             ),
@@ -116,23 +116,47 @@ class _BookmarkPageState extends State<BookmarkPage> {
         ),
       ),
       bottomNavigationBar: widget.showBottomBar
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: AppBottomBar(
-                currentIndex: 3, // Tab ke-4: Tersimpan / Bookmark aktif
-                onTap: (index) {
-                  if (index == 0) {
-                    context.go('/dashboard');
-                  } else if (index == 1) {
-                    context.go('/katalog');
-                  } else if (index == 2) {
-                    context.go('/artikel');
-                  }
-                },
-                onScanTap: () {
-                  context.push('/scan');
-                },
-              ),
+          ? Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.0),
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.6),
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.9),
+                            const Color(0xFFFBFBFB),
+                          ],
+                          stops: const [0.0, 0.3, 0.65, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 30, bottom: 16),
+                  child: AppBottomBar(
+                    currentIndex: 3, // Tab ke-4: Tersimpan / Bookmark aktif
+                    onTap: (index) {
+                      if (index == 0) {
+                        context.go('/dashboard');
+                      } else if (index == 1) {
+                        context.go('/katalog');
+                      } else if (index == 2) {
+                        context.go('/artikel');
+                      }
+                    },
+                    onScanTap: () {
+                      context.push('/scan');
+                    },
+                  ),
+                ),
+              ],
             )
           : null,
     );

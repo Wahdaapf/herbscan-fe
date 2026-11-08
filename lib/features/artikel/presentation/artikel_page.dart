@@ -257,7 +257,7 @@ class _ArtikelPageState extends State<ArtikelPage> {
                         _buildFeaturedArticlesSection(),
 
                         // Jarak bawah agar kartu pas di atas floating bottom bar
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 120),
                       ],
                     ),
                   ),
@@ -268,23 +268,47 @@ class _ArtikelPageState extends State<ArtikelPage> {
         ),
       ),
       bottomNavigationBar: widget.showBottomBar
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: AppBottomBar(
-                currentIndex: 2, // Tab ke-3: Artikel aktif
-                onTap: (index) {
-                  if (index == 0) {
-                    context.go('/dashboard');
-                  } else if (index == 1) {
-                    context.go('/katalog');
-                  } else if (index == 3) {
-                    context.go('/bookmark');
-                  }
-                },
-                onScanTap: () {
-                  context.push('/scan');
-                },
-              ),
+          ? Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.0),
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.6),
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.9),
+                            const Color(0xFFFBFBFB),
+                          ],
+                          stops: const [0.0, 0.3, 0.65, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 30, bottom: 16),
+                  child: AppBottomBar(
+                    currentIndex: 2, // Tab ke-3: Artikel aktif
+                    onTap: (index) {
+                      if (index == 0) {
+                        context.go('/dashboard');
+                      } else if (index == 1) {
+                        context.go('/katalog');
+                      } else if (index == 3) {
+                        context.go('/bookmark');
+                      }
+                    },
+                    onScanTap: () {
+                      context.push('/scan');
+                    },
+                  ),
+                ),
+              ],
             )
           : null,
     );

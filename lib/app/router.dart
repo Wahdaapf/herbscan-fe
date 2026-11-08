@@ -52,18 +52,42 @@ final routerProvider = Provider<GoRouter>((ref) {
             backgroundColor: const Color(0xFFFBFBFB),
             extendBody: true,
             body: navigationShell,
-            bottomNavigationBar: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: AppBottomBar(
-                currentIndex: navigationShell.currentIndex,
-                onTap: (index) {
-                  navigationShell.goBranch(
-                    index,
-                    initialLocation: index == navigationShell.currentIndex,
-                  );
-                },
-                onScanTap: () => context.push('/scan'),
-              ),
+            bottomNavigationBar: Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.0),
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.6),
+                            const Color(0xFFFBFBFB).withValues(alpha: 0.9),
+                            const Color(0xFFFBFBFB),
+                          ],
+                          stops: const [0.0, 0.3, 0.65, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 30, bottom: 16),
+                  child: AppBottomBar(
+                    currentIndex: navigationShell.currentIndex,
+                    onTap: (index) {
+                      navigationShell.goBranch(
+                        index,
+                        initialLocation: index == navigationShell.currentIndex,
+                      );
+                    },
+                    onScanTap: () => context.push('/scan'),
+                  ),
+                ),
+              ],
             ),
           );
         },
