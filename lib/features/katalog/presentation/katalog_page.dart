@@ -252,6 +252,12 @@ class _KatalogPageState extends ConsumerState<KatalogPage> {
             onBookmarkTap: () {
               ref.read(katalogProvider.notifier).toggleBookmark(plant.id);
             },
+            onTap: () {
+              context.push(
+                '/katalog/detail/${plant.classId}',
+                extra: plant,
+              );
+            },
           );
         },
         childCount: filteredList.length,

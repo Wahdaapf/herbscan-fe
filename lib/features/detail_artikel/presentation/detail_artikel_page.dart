@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import '../../../shared/components/colors/app_colors.dart';
-import '../../../shared/components/navigation/app_bottom_bar.dart';
-import '../../../shared/components/typography/app_special_text.dart';
-import '../../../shared/components/typography/app_typography.dart';
 import '../../artikel/models/article_item.dart';
+import 'widgets/detail_artikel_bottom_bar.dart';
+import 'widgets/detail_artikel_content.dart';
+import 'widgets/detail_artikel_header.dart';
+import 'widgets/detail_artikel_image.dart';
 
 /// Halaman Detail Artikel
 /// Memuat detail artikel dengan judul artikel, gambar, dan isi artikel yang
 /// dapat memproses special text (bold, italic, highlight, bullet, callout, dll).
-/// Tampilan dan komponen mengikuti design system di shared/components termasuk AppBottomBar.
+/// Tampilan dan komponen terbagi menjadi widget terpisah di presentation/widgets
+/// seperti pada fitur katalog.
 class DetailArtikelPage extends StatefulWidget {
   final ArticleItem? article;
   final String? articleId;
@@ -130,45 +131,6 @@ class _DetailArtikelPageState extends State<DetailArtikelPage> {
     }
   }
 
-  Widget _buildHeader(String title) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 44,
-          height: 44,
-          child: IconButton(
-            onPressed: _handleBack,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.titleText,
-              size: 24,
-            ),
-            splashRadius: 22,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            // Tidak menggunakan maxLines atau overflow ellipsis agar judul panjang tidak terpotong
-            style: AppTypography.plusJakartaSans(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.titleText,
-              height: 1.35,
-            ),
-          ),
-        ),
-        // Spacer penyeimbang tombol back (44px + 4px = 48px) agar judul presisi berada di tengah wrapper
-        const SizedBox(width: 48),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -205,85 +167,24 @@ class _DetailArtikelPageState extends State<DetailArtikelPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Jarak di atas judul seperti di dashboard_page
+                    // Jarak di atas judul
                     const SizedBox(height: 64),
 
                     // Header (Tombol Back & Judul Artikel)
-                    _buildHeader(cleanTitle),
+                    DetailArtikelHeader(
+                      title: cleanTitle,
+                      onBack: _handleBack,
+                    ),
+
                     const SizedBox(height: 32),
 
-                    // Gambar Artikel
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        width: double.infinity,
-                        height: 215,
-                        color: const Color(0xFFE2E8F0),
-                        child: Image.network(
-                          _article.imageUrl,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Container(
-                              color: const Color(0xFFE2E8F0),
-                              child: const Center(
-                                child: SizedBox(
-                                  width: 28,
-                                  height: 28,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      AppColors.mainGreen,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: const Color(0xFF0F172A),
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.favorite_rounded,
-                                      size: 42,
-                                      color: Color(0xFFEF4444),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      'Visualisasi Anatomi Jantung',
-                                      style: AppTypography.plusJakartaSans(
-                                        fontSize: 12,
-                                        color: Colors.white70,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
+                    // Gambar Cover Artikel
+                    DetailArtikelImage(imageUrl: _article.imageUrl),
 
                     const SizedBox(height: 20),
 
                     // Isi Artikel yang memproses Special Text
-                    AppSpecialText(
-                      text: articleContent,
-                      style: AppTypography.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.bodyText,
-                        height: 1.62,
-                        letterSpacing: 0.1,
-                      ),
-                      textAlign: TextAlign.justify,
-                      paragraphSpacing: 18.0,
-                    ),
+                    DetailArtikelContent(content: articleContent),
 
                     // Ruang scroll agar baris teks terbawah tidak tertutup floating AppBottomBar
                     const SizedBox(height: 120),
@@ -294,53 +195,9 @@ class _DetailArtikelPageState extends State<DetailArtikelPage> {
           ),
         ),
 
-        // Floating Navbar HerbScan dengan background gradient (Tab ke-3: Artikel Aktif)
-        bottomNavigationBar: widget.showBottomBar
-            ? Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              const Color(0xFFFBFBFB).withValues(alpha: 0.0),
-                              const Color(0xFFFBFBFB).withValues(alpha: 0.6),
-                              const Color(0xFFFBFBFB).withValues(alpha: 0.9),
-                              const Color(0xFFFBFBFB),
-                            ],
-                            stops: const [0.0, 0.3, 0.65, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 30, bottom: 16),
-                    child: AppBottomBar(
-                      currentIndex: 2, // Tab ke-3: Artikel aktif sesuai screenshot
-                      onTap: (index) {
-                        if (index == 0) {
-                          context.go('/dashboard');
-                        } else if (index == 1) {
-                          context.go('/katalog');
-                        } else if (index == 2) {
-                          context.go('/artikel');
-                        } else if (index == 3) {
-                          context.go('/bookmark');
-                        }
-                      },
-                      onScanTap: () {
-                        context.push('/scan');
-                      },
-                    ),
-                  ),
-                ],
-              )
-            : null,
+        // Floating Navbar HerbScan dengan background gradient
+        bottomNavigationBar:
+            widget.showBottomBar ? const DetailArtikelBottomBar() : null,
       ),
     );
   }

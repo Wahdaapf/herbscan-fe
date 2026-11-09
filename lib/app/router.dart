@@ -9,7 +9,9 @@ import '../features/bookmark/presentation/bookmark_page.dart';
 import '../features/artikel/models/article_item.dart';
 import '../features/artikel/presentation/artikel_page.dart';
 import '../features/detail_artikel/presentation/detail_artikel_page.dart';
+import '../features/detail_tanaman/presentation/detail_tanaman_page.dart';
 import '../features/history/presentation/history_page.dart';
+import '../features/katalog/models/herb_item.dart';
 import '../features/scan/presentation/scan_page.dart';
 import '../shared/components/navigation/app_bottom_bar.dart';
 
@@ -40,6 +42,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           final article = state.extra as ArticleItem?;
           final id = state.uri.queryParameters['id'];
           return DetailArtikelPage(article: article, articleId: id);
+        },
+      ),
+      GoRoute(
+        path: '/katalog/detail/:class_id',
+        builder: (context, state) {
+          final classId = state.pathParameters['class_id'] ?? '';
+          final plant = state.extra as HerbItem?;
+          return DetailTanamanPage(
+            classId: classId,
+            initialPlant: plant,
+          );
         },
       ),
 
