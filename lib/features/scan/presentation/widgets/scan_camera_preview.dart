@@ -184,7 +184,7 @@ class _BotanicalPlantPreview extends StatelessWidget {
           ),
         ),
         Image.network(
-          'https://images.unsplash.com/photo-1545241047-6083a3684587?w=1000&auto=format&fit=crop&q=80',
+          'https://images.unsplash.com/photo-1554050857-c84a8abdb5e2?w=1000&auto=format&fit=crop&q=80',
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
