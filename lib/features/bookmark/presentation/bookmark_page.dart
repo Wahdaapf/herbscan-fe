@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:herbscan/features/artikel/models/article_item.dart';
+import 'package:herbscan/features/bookmark/providers/bookmark_provider.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
 
-class BookmarkPage extends StatefulWidget {
+class BookmarkPage extends ConsumerStatefulWidget {
   final bool showBottomBar;
 
   const BookmarkPage({
@@ -15,47 +16,12 @@ class BookmarkPage extends StatefulWidget {
   });
 
   @override
-  State<BookmarkPage> createState() => _BookmarkPageState();
+  ConsumerState<BookmarkPage> createState() => _BookmarkPageState();
 }
 
-class _BookmarkPageState extends State<BookmarkPage> {
+class _BookmarkPageState extends ConsumerState<BookmarkPage> {
   // 0: Daun Herbal, 1: Artikel
   int _selectedTabIndex = 0;
-
-  // Data Daun Herbal Tersimpan
-  late List<_BookmarkedHerb> _herbBookmarks;
-
-  // Data Artikel Tersimpan
-  late List<_BookmarkedArticle> _articleBookmarks;
-
-  @override
-  void initState() {
-    super.initState();
-    _herbBookmarks = List.from(_initialHerbBookmarks);
-    _articleBookmarks = List.from(_initialArticleBookmarks);
-  }
-
-  void _toggleHerbBookmark(String id) {
-    setState(() {
-      final index = _herbBookmarks.indexWhere((item) => item.id == id);
-      if (index != -1) {
-        _herbBookmarks[index] = _herbBookmarks[index].copyWith(
-          isBookmarked: !_herbBookmarks[index].isBookmarked,
-        );
-      }
-    });
-  }
-
-  void _toggleArticleBookmark(String id) {
-    setState(() {
-      final index = _articleBookmarks.indexWhere((item) => item.id == id);
-      if (index != -1) {
-        _articleBookmarks[index] = _articleBookmarks[index].copyWith(
-          isBookmarked: !_articleBookmarks[index].isBookmarked,
-        );
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,11 +32,6 @@ class _BookmarkPageState extends State<BookmarkPage> {
         bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
-          // ===================================================================
-          // WRAPPER 90% WIDTH:
-          // Membatasi lebar seluruh elemen halaman bookmark menjadi 90% layar,
-          // sedangkan semua komponen di dalamnya tetap mengisi width 100% wrapper.
-          // ===================================================================
           child: SizedBox(
             width: MediaQuery.sizeOf(context).width * 0.90,
             child: CustomScrollView(
@@ -265,10 +226,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
   // --- Herb Bookmark List (Tab 1) -------------------------------------------
 
   Widget _buildHerbBookmarkList() {
-    final activeList =
-        _herbBookmarks.where((item) => item.isBookmarked).toList();
+    final herbBookmarks = ref.watch(bookmarkProvider).bookmarkedHerbs;
 
-    if (activeList.isEmpty) {
+    if (herbBookmarks.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 60),
@@ -295,7 +255,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
-          final herb = activeList[index];
+          final herb = herbBookmarks[index];
           return Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: AppCard.type3(
@@ -303,15 +263,20 @@ class _BookmarkPageState extends State<BookmarkPage> {
               subtitle: herb.latinName,
               imageUrl: herb.imageUrl,
               tags: herb.tags,
-              isBookmarked: herb.isBookmarked,
-              onBookmarkTap: () => _toggleHerbBookmark(herb.id),
+              isBookmarked: true,
+              onBookmarkTap: () {
+                ref.read(bookmarkProvider.notifier).toggleHerbBookmark(herb);
+              },
               onArrowTap: () {
-                // Aksi membuka detail tanaman
+                context.push(
+                  '/katalog/detail/${herb.classId}',
+                  extra: herb,
+                );
               },
             ),
           );
         },
-        childCount: activeList.length,
+        childCount: herbBookmarks.length,
       ),
     );
   }
@@ -319,10 +284,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
   // --- Article Bookmark List (Tab 2) ----------------------------------------
 
   Widget _buildArticleBookmarkList() {
-    final activeList =
-        _articleBookmarks.where((item) => item.isBookmarked).toList();
+    final articleBookmarks = ref.watch(bookmarkProvider).bookmarkedArticles;
 
-    if (activeList.isEmpty) {
+    if (articleBookmarks.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 60),
@@ -349,7 +313,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
-          final article = activeList[index];
+          final article = articleBookmarks[index];
           return Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: AppCard.type4(
@@ -358,139 +322,23 @@ class _BookmarkPageState extends State<BookmarkPage> {
               authorName: article.authorName,
               imageUrl: article.imageUrl,
               timeAgo: article.timeAgo,
-              isBookmarked: article.isBookmarked,
-              onBookmarkTap: () => _toggleArticleBookmark(article.id),
+              isBookmarked: true,
+              onBookmarkTap: () {
+                ref
+                    .read(bookmarkProvider.notifier)
+                    .toggleArticleBookmark(article);
+              },
               onTap: () {
                 context.push(
                   '/artikel/detail',
-                  extra: ArticleItem(
-                    id: article.id,
-                    title: article.title,
-                    category: article.category,
-                    authorName: article.authorName,
-                    imageUrl: article.imageUrl,
-                    timeAgo: article.timeAgo,
-                    isBookmarked: article.isBookmarked,
-                  ),
+                  extra: article,
                 );
               },
             ),
           );
         },
-        childCount: activeList.length,
+        childCount: articleBookmarks.length,
       ),
     );
   }
 }
-
-// --- Data Models & Sample Data -----------------------------------------------
-
-class _BookmarkedHerb {
-  final String id;
-  final String name;
-  final String latinName;
-  final List<String> tags;
-  final String imageUrl;
-  final bool isBookmarked;
-
-  const _BookmarkedHerb({
-    required this.id,
-    required this.name,
-    required this.latinName,
-    required this.tags,
-    required this.imageUrl,
-    this.isBookmarked = true,
-  });
-
-  _BookmarkedHerb copyWith({
-    bool? isBookmarked,
-  }) {
-    return _BookmarkedHerb(
-      id: id,
-      name: name,
-      latinName: latinName,
-      tags: tags,
-      imageUrl: imageUrl,
-      isBookmarked: isBookmarked ?? this.isBookmarked,
-    );
-  }
-}
-
-class _BookmarkedArticle {
-  final String id;
-  final String title;
-  final String category;
-  final String authorName;
-  final String timeAgo;
-  final String imageUrl;
-  final bool isBookmarked;
-
-  const _BookmarkedArticle({
-    required this.id,
-    required this.title,
-    required this.category,
-    required this.authorName,
-    required this.timeAgo,
-    required this.imageUrl,
-    this.isBookmarked = true,
-  });
-
-  _BookmarkedArticle copyWith({
-    bool? isBookmarked,
-  }) {
-    return _BookmarkedArticle(
-      id: id,
-      title: title,
-      category: category,
-      authorName: authorName,
-      timeAgo: timeAgo,
-      imageUrl: imageUrl,
-      isBookmarked: isBookmarked ?? this.isBookmarked,
-    );
-  }
-}
-
-// Sesuai dengan Gambar 1: Daun Mint, Daun Ganja, Daun Sirih
-final List<_BookmarkedHerb> _initialHerbBookmarks = [
-  const _BookmarkedHerb(
-    id: 'h1',
-    name: 'Daun Mint',
-    latinName: 'Mentha piperita L.',
-    tags: ['Antioksidan', 'Superfood', 'Antivirus', 'Aroma Segar'],
-    imageUrl:
-        'https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?w=400&auto=format&fit=crop&q=80',
-    isBookmarked: true,
-  ),
-  const _BookmarkedHerb(
-    id: 'h2',
-    name: 'Daun Ganja',
-    latinName: 'Cannabis sativa.',
-    tags: ['Antioksidan', 'Superfood', 'Antivirus', 'Aroma Segar'],
-    imageUrl:
-        'https://images.unsplash.com/photo-1603909223429-69bb7101f420?w=400&auto=format&fit=crop&q=80',
-    isBookmarked: true,
-  ),
-  const _BookmarkedHerb(
-    id: 'h3',
-    name: 'Daun Sirih',
-    latinName: 'Piper betle L.',
-    tags: ['Antioksidan', 'Superfood', 'Antivirus', 'Aroma Segar'],
-    imageUrl:
-        'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&auto=format&fit=crop&q=80',
-    isBookmarked: true,
-  ),
-];
-
-// Sesuai dengan Gambar 2: Waspadai Gejala Awal Serangan Jantung Sedini Mungkin
-final List<_BookmarkedArticle> _initialArticleBookmarks = [
-  const _BookmarkedArticle(
-    id: 'a1',
-    title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-    category: 'Tips Dokter',
-    authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
-    timeAgo: '8 Menit Lalu',
-    imageUrl:
-        'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&auto=format&fit=crop&q=80',
-    isBookmarked: true,
-  ),
-];

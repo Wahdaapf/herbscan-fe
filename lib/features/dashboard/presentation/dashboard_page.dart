@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:herbscan/features/artikel/models/article_item.dart';
+import 'package:herbscan/features/bookmark/providers/bookmark_provider.dart';
 import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
+import 'package:herbscan/features/katalog/models/herb_item.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/icons/app_scan_icon.dart';
@@ -33,27 +35,60 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     'Kolesterol',
   ];
 
-  final Set<String> _bookmarkedHerbs = {'Sambiloto'};
-  final Set<String> _bookmarkedArticles = {};
+  static const _sambilotoHerb = HerbItem(
+    id: 'sambiloto',
+    name: 'Sambiloto',
+    latinName: 'Andrographis paniculata',
+    imageUrl:
+        'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
+    image: 'sambiloto.jpg',
+    tags: ['Antioksidan', 'Superfood', 'Antivirus'],
+    isBookmarked: true,
+  );
 
-  void _toggleHerbBookmark(String name) {
-    setState(() {
-      if (_bookmarkedHerbs.contains(name)) {
-        _bookmarkedHerbs.remove(name);
-      } else {
-        _bookmarkedHerbs.add(name);
-      }
-    });
+  static const _kelorHerb = HerbItem(
+    id: 'kelor',
+    name: 'Daun Kelor',
+    latinName: 'Moringa oleifera',
+    imageUrl:
+        'https://images.unsplash.com/photo-1545241047-6083a3684587?w=400&auto=format&fit=crop&q=80',
+    image: 'kelor.jpg',
+    tags: ['Antioksidan', 'Superfood', 'Antivirus'],
+    isBookmarked: true,
+  );
+
+  static const _article1 = ArticleItem(
+    id: 'art_1',
+    title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
+    category: 'Tips Dokter',
+    authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
+    imageUrl:
+        'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80',
+    timeAgo: '8 Menit Lalu',
+    isBookmarked: true,
+    content:
+        'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat...',
+  );
+
+  static const _article2 = ArticleItem(
+    id: 'art_2',
+    title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
+    category: 'Uji Klinis',
+    authorName: 'Prof. Dr. dr. Hartono, M.Si.',
+    imageUrl:
+        'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
+    timeAgo: '3 Hari Lalu',
+    isBookmarked: true,
+    content:
+        'Universitas Sebelas Maret (UNS) Surakarta secara resmi diresmikan sebagai pusat riset dan hilirisasi fitofarmaka unggulan di Indonesia...',
+  );
+
+  void _toggleHerbBookmark(HerbItem item) {
+    ref.read(bookmarkProvider.notifier).toggleHerbBookmark(item);
   }
 
-  void _toggleArticleBookmark(String title) {
-    setState(() {
-      if (_bookmarkedArticles.contains(title)) {
-        _bookmarkedArticles.remove(title);
-      } else {
-        _bookmarkedArticles.add(title);
-      }
-    });
+  void _toggleArticleBookmark(ArticleItem item) {
+    ref.read(bookmarkProvider.notifier).toggleArticleBookmark(item);
   }
 
   @override
@@ -721,10 +756,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 imageUrl:
                     'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
                 tags: const ['Antioksidan', 'Superfood', 'Antivirus'],
-                isBookmarked: _bookmarkedHerbs.contains('Sambiloto'),
-                onBookmarkTap: () => _toggleHerbBookmark('Sambiloto'),
+                isBookmarked:
+                    ref.watch(bookmarkProvider).isHerbBookmarked('Sambiloto'),
+                onBookmarkTap: () => _toggleHerbBookmark(_sambilotoHerb),
                 onTap: () {
-                  // Aksi membuka detail tanaman
+                  context.push('/katalog/detail/sambiloto', extra: _sambilotoHerb);
                 },
               ),
             ),
@@ -736,10 +772,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 imageUrl:
                     'https://images.unsplash.com/photo-1545241047-6083a3684587?w=400&auto=format&fit=crop&q=80',
                 tags: const ['Antioksidan', 'Superfood', 'Antivirus'],
-                isBookmarked: _bookmarkedHerbs.contains('Daun Kelor'),
-                onBookmarkTap: () => _toggleHerbBookmark('Daun Kelor'),
+                isBookmarked:
+                    ref.watch(bookmarkProvider).isHerbBookmarked('Daun Kelor'),
+                onBookmarkTap: () => _toggleHerbBookmark(_kelorHerb),
                 onTap: () {
-                  // Aksi membuka detail tanaman
+                  context.push('/katalog/detail/kelor', extra: _kelorHerb);
                 },
               ),
             ),
@@ -772,27 +809,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
           imageUrl:
               'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&auto=format&fit=crop&q=80',
-          isBookmarked: _bookmarkedArticles.contains(
-            'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-          ),
-          onBookmarkTap: () => _toggleArticleBookmark(
-            'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-          ),
+          isBookmarked:
+              ref.watch(bookmarkProvider).isArticleBookmarked(_article1.id),
+          onBookmarkTap: () => _toggleArticleBookmark(_article1),
           onTap: () {
             context.push(
               '/artikel/detail',
-              extra: ArticleItem(
-                id: 'art_1',
-                title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-                category: 'Tips Dokter',
-                authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
-                imageUrl:
-                    'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80',
-                timeAgo: '8 Menit Lalu',
-                isBookmarked: _bookmarkedArticles.contains(
-                  'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-                ),
-              ),
+              extra: _article1,
             );
           },
         ),
@@ -806,27 +829,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           authorName: 'Prof. Dr. dr. Hartono, M.Si.',
           imageUrl:
               'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
-          isBookmarked: _bookmarkedArticles.contains(
-            'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-          ),
-          onBookmarkTap: () => _toggleArticleBookmark(
-            'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-          ),
+          isBookmarked:
+              ref.watch(bookmarkProvider).isArticleBookmarked(_article2.id),
+          onBookmarkTap: () => _toggleArticleBookmark(_article2),
           onTap: () {
             context.push(
               '/artikel/detail',
-              extra: ArticleItem(
-                id: 'art_2',
-                title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-                category: 'Uji Klinis',
-                authorName: 'Prof. Dr. dr. Hartono, M.Si.',
-                imageUrl:
-                    'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
-                timeAgo: '3 Hari Lalu',
-                isBookmarked: _bookmarkedArticles.contains(
-                  'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-                ),
-              ),
+              extra: _article2,
             );
           },
         ),

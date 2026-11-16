@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/components/colors/app_colors.dart';
 import '../../../shared/components/typography/app_typography.dart';
 import '../../katalog/models/herb_item.dart';
+import '../../bookmark/providers/bookmark_provider.dart';
 import '../providers/detail_tanaman_provider.dart';
 import 'widgets/detail_tanaman_benefits.dart';
 import 'widgets/detail_tanaman_header.dart';
@@ -182,8 +183,13 @@ class _DetailTanamanPageState extends ConsumerState<DetailTanamanPage> {
                         // Card 1: Nama, Latin, Bookmark, Tag Pills, Famili, & Deskripsi
                         DetailTanamanInfo(
                           plant: activePlant,
-                          isBookmarked: detailState.isBookmarked,
+                          isBookmarked: ref
+                              .watch(bookmarkProvider)
+                              .isHerbBookmarked(activePlant.id),
                           onBookmarkTap: () {
+                            ref
+                                .read(bookmarkProvider.notifier)
+                                .toggleHerbBookmark(activePlant);
                             ref
                                 .read(detailTanamanProvider.notifier)
                                 .toggleBookmark();

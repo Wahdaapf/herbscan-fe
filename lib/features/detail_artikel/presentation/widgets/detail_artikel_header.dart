@@ -7,11 +7,15 @@ import '../../../../shared/components/typography/app_typography.dart';
 class DetailArtikelHeader extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
+  final bool isBookmarked;
+  final VoidCallback? onBookmarkTap;
 
   const DetailArtikelHeader({
     super.key,
     required this.title,
     required this.onBack,
+    this.isBookmarked = false,
+    this.onBookmarkTap,
   });
 
   @override
@@ -48,8 +52,27 @@ class DetailArtikelHeader extends StatelessWidget {
             ),
           ),
         ),
-        // Spacer penyeimbang tombol back (44px + 4px = 48px) agar judul presisi berada di tengah wrapper
-        const SizedBox(width: 48),
+        const SizedBox(width: 4),
+        if (onBookmarkTap != null)
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: IconButton(
+              onPressed: onBookmarkTap,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              icon: Icon(
+                isBookmarked
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: isBookmarked ? AppColors.mainGreen : AppColors.titleText,
+                size: 24,
+              ),
+              splashRadius: 22,
+            ),
+          )
+        else
+          const SizedBox(width: 44),
       ],
     );
   }

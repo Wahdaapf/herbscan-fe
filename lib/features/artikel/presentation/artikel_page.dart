@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:herbscan/features/bookmark/providers/bookmark_provider.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/inputs/app_search_bar.dart';
@@ -7,16 +9,16 @@ import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
 import '../models/article_item.dart';
 
-class ArtikelPage extends StatefulWidget {
+class ArtikelPage extends ConsumerStatefulWidget {
   final bool showBottomBar;
 
   const ArtikelPage({super.key, this.showBottomBar = true});
 
   @override
-  State<ArtikelPage> createState() => _ArtikelPageState();
+  ConsumerState<ArtikelPage> createState() => _ArtikelPageState();
 }
 
-class _ArtikelPageState extends State<ArtikelPage> {
+class _ArtikelPageState extends ConsumerState<ArtikelPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String _selectedCategory = 'Terbaru';
@@ -123,22 +125,11 @@ class _ArtikelPageState extends State<ArtikelPage> {
   }
 
   void _toggleFeaturedBookmark() {
-    setState(() {
-      _featuredArticle = _featuredArticle.copyWith(
-        isBookmarked: !_featuredArticle.isBookmarked,
-      );
-    });
+    ref.read(bookmarkProvider.notifier).toggleArticleBookmark(_featuredArticle);
   }
 
-  void _toggleArticleBookmark(String id) {
-    setState(() {
-      _articles = _articles.map((item) {
-        if (item.id == id) {
-          return item.copyWith(isBookmarked: !item.isBookmarked);
-        }
-        return item;
-      }).toList();
-    });
+  void _toggleArticleBookmark(ArticleItem item) {
+    ref.read(bookmarkProvider.notifier).toggleArticleBookmark(item);
   }
 
   List<ArticleItem> get _filteredArticles {
@@ -239,7 +230,9 @@ class _ArtikelPageState extends State<ArtikelPage> {
                             authorName: _featuredArticle.authorName,
                             authorInitials: _featuredArticle.authorInitials,
                             timeAgo: _featuredArticle.timeAgo,
-                            isBookmarked: _featuredArticle.isBookmarked,
+                            isBookmarked: ref
+                                .watch(bookmarkProvider)
+                                .isArticleBookmarked(_featuredArticle.id),
                             onBookmarkTap: _toggleFeaturedBookmark,
                             onTap: () {
                               context.push('/artikel/detail', extra: _featuredArticle);
@@ -583,14 +576,16 @@ class _ArtikelPageState extends State<ArtikelPage> {
             separatorBuilder: (context, index) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final art = list[index];
+              final isBookmarked =
+                  ref.watch(bookmarkProvider).isArticleBookmarked(art.id);
               return AppCard.type4(
                 title: art.title,
                 category: art.category,
                 authorName: art.authorName,
                 imageUrl: art.imageUrl,
                 timeAgo: art.timeAgo,
-                isBookmarked: art.isBookmarked,
-                onBookmarkTap: () => _toggleArticleBookmark(art.id),
+                isBookmarked: isBookmarked,
+                onBookmarkTap: () => _toggleArticleBookmark(art),
                 onTap: () {
                   context.push('/artikel/detail', extra: art);
                 },

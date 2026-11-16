@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../bookmark/providers/bookmark_provider.dart';
 import '../../artikel/models/article_item.dart';
 import 'widgets/detail_artikel_bottom_bar.dart';
 import 'widgets/detail_artikel_content.dart';
@@ -12,7 +14,7 @@ import 'widgets/detail_artikel_image.dart';
 /// dapat memproses special text (bold, italic, highlight, bullet, callout, dll).
 /// Tampilan dan komponen terbagi menjadi widget terpisah di presentation/widgets
 /// seperti pada fitur katalog.
-class DetailArtikelPage extends StatefulWidget {
+class DetailArtikelPage extends ConsumerStatefulWidget {
   final ArticleItem? article;
   final String? articleId;
   final bool showBottomBar;
@@ -25,10 +27,10 @@ class DetailArtikelPage extends StatefulWidget {
   });
 
   @override
-  State<DetailArtikelPage> createState() => _DetailArtikelPageState();
+  ConsumerState<DetailArtikelPage> createState() => _DetailArtikelPageState();
 }
 
-class _DetailArtikelPageState extends State<DetailArtikelPage> {
+class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
   late ArticleItem _article;
 
   // Default artikel bawaan sesuai visual mockup (Waspadai Gejala Awal Serangan Jantung)
@@ -170,10 +172,18 @@ class _DetailArtikelPageState extends State<DetailArtikelPage> {
                     // Jarak di atas judul
                     const SizedBox(height: 64),
 
-                    // Header (Tombol Back & Judul Artikel)
+                    // Header (Tombol Back & Judul Artikel & Bookmark)
                     DetailArtikelHeader(
                       title: cleanTitle,
                       onBack: _handleBack,
+                      isBookmarked: ref
+                          .watch(bookmarkProvider)
+                          .isArticleBookmarked(_article.id),
+                      onBookmarkTap: () {
+                        ref
+                            .read(bookmarkProvider.notifier)
+                            .toggleArticleBookmark(_article);
+                      },
                     ),
 
                     const SizedBox(height: 32),

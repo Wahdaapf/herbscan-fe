@@ -4,6 +4,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:herbscan/features/katalog/models/herb_item.dart';
 import 'package:herbscan/features/katalog/providers/katalog_provider.dart';
+import 'package:herbscan/features/bookmark/providers/bookmark_provider.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/inputs/app_search_bar.dart';
@@ -243,13 +244,16 @@ class _KatalogPageState extends ConsumerState<KatalogPage> {
         mainAxisSpacing: 14,
         itemBuilder: (context, index) {
           final plant = filteredList[index];
+          final isBookmarked =
+              ref.watch(bookmarkProvider).isHerbBookmarked(plant.id);
           return AppCard.type1(
             title: plant.name,
             subtitle: plant.latinName,
             imageUrl: plant.imageUrl,
             tags: plant.tags,
-            isBookmarked: plant.isBookmarked,
+            isBookmarked: isBookmarked,
             onBookmarkTap: () {
+              ref.read(bookmarkProvider.notifier).toggleHerbBookmark(plant);
               ref.read(katalogProvider.notifier).toggleBookmark(plant.id);
             },
             onTap: () {
