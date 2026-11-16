@@ -69,13 +69,15 @@ class _DetailTanamanRecommendationState
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                'Rekomendasi Olahan',
-                style: AppTypography.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.titleText,
-                  letterSpacing: -0.2,
+              Expanded(
+                child: Text(
+                  'Rekomendasi Olahan',
+                  style: AppTypography.plusJakartaSans(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.titleText,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
             ],
@@ -83,49 +85,124 @@ class _DetailTanamanRecommendationState
 
           const SizedBox(height: 16),
 
-          // 2. Baris Kapsul Tab Olahan (Seduhan Teh, Sayur Bening, dsb)
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(tabs.length, (index) {
-                final isSelected = _selectedTabIndex == index;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedTabIndex = index;
-                    });
-                  },
+          // 2. Baris Kapsul Tab Olahan Responsif (Anti-Overflow di Segala Ukuran Layar)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Jika lebar area terlalu sempit (< 260px), sediakan scroll horizontal
+              final isVeryCompact = constraints.maxWidth < 260;
+
+              if (isVeryCompact) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
-                    ),
+                    padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFF475569) // Dark Slate Gray
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20),
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                    child: Text(
-                      tabs[index],
-                      style: AppTypography.plusJakartaSans(
-                        fontSize: 11.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w500,
-                        color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF64748B),
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(tabs.length, (index) {
+                        final isSelected = _selectedTabIndex == index;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedTabIndex = index;
+                            });
+                          },
+                          behavior: HitTestBehavior.opaque,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeInOut,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFF475569) // Dark Slate Gray
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              tabs[index],
+                              style: AppTypography.plusJakartaSans(
+                                fontSize: 11.5,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF64748B),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
                     ),
                   ),
                 );
-              }),
-            ),
+              }
+
+              // Tampilan Responsif Segmented Control (Full-Width Proporsional)
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  children: List.generate(tabs.length, (index) {
+                    final isSelected = _selectedTabIndex == index;
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _selectedTabIndex = index;
+                          });
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeInOut,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 7.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? const Color(0xFF475569) // Dark Slate Gray
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                tabs[index],
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                style: AppTypography.plusJakartaSans(
+                                  fontSize: 11.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : const Color(0xFF64748B),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              );
+            },
           ),
 
           const SizedBox(height: 14),
