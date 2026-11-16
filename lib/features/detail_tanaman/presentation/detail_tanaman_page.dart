@@ -54,7 +54,7 @@ class _DetailTanamanPageState extends ConsumerState<DetailTanamanPage> {
   Widget build(BuildContext context) {
     final detailState = ref.watch(detailTanamanProvider);
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final contentWidth = screenWidth * 0.90;
+    final topPadding = MediaQuery.paddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -63,19 +63,26 @@ class _DetailTanamanPageState extends ConsumerState<DetailTanamanPage> {
       ),
       child: Scaffold(
         backgroundColor: const Color(0xFFFBFBFB),
-        body: SafeArea(
-          bottom: false,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              width: contentWidth,
-              child: detailState.plant.when(
-                loading: () => const Center(
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.mainGreen),
-                  ),
+        body: detailState.plant.when(
+          loading: () => Stack(
+            children: [
+              const Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.mainGreen),
                 ),
-                error: (error, stack) => Center(
+              ),
+              Positioned(
+                top: topPadding + 12,
+                left: 16,
+                child: DetailTanamanBackButton(onBack: _handleBack),
+              ),
+            ],
+          ),
+          error: (error, stack) => Stack(
+            children: [
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -120,41 +127,59 @@ class _DetailTanamanPageState extends ConsumerState<DetailTanamanPage> {
                     ],
                   ),
                 ),
-                data: (plant) {
-                  final activePlant = plant ?? widget.initialPlant;
-                  if (activePlant == null) {
-                    return Center(
-                      child: Text(
-                        'Data tanaman tidak ditemukan',
-                        style: AppTypography.plusJakartaSans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
+              ),
+              Positioned(
+                top: topPadding + 12,
+                left: 16,
+                child: DetailTanamanBackButton(onBack: _handleBack),
+              ),
+            ],
+          ),
+          data: (plant) {
+            final activePlant = plant ?? widget.initialPlant;
+            if (activePlant == null) {
+              return Stack(
+                children: [
+                  Center(
+                    child: Text(
+                      'Data tanaman tidak ditemukan',
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
-                    );
-                  }
+                    ),
+                  ),
+                  Positioned(
+                    top: topPadding + 12,
+                    left: 16,
+                    child: DetailTanamanBackButton(onBack: _handleBack),
+                  ),
+                ],
+              );
+            }
 
-                  return SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Stack(
+                children: [
+                  // 1. Hero Image Tanaman di Bagian Paling Atas (Full Bleed)
+                  DetailTanamanImage(
+                    imageUrl: activePlant.imageUrl,
+                    height: 320,
+                  ),
+
+                  // 2. Konten Informasi & Seksi Kartu yang Overlap di Atas Hero Image
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: 275,
+                      left: screenWidth * 0.05,
+                      right: screenWidth * 0.05,
+                      bottom: 48,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 16),
-
-                        // Header Tombol Back & Judul di Tengah
-                        DetailTanamanHeader(
-                          title: activePlant.name,
-                          onBack: _handleBack,
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        // Foto Tanaman
-                        DetailTanamanImage(imageUrl: activePlant.imageUrl),
-
-                        const SizedBox(height: 16),
-
-                        // Info Dasar (Nama, Latin, Famili, Bookmark di posisi bekas label herbal, Tags)
+                        // Card 1: Nama, Latin, Bookmark, Tag Pills, Famili, & Deskripsi
                         DetailTanamanInfo(
                           plant: activePlant,
                           isBookmarked: detailState.isBookmarked,
@@ -165,43 +190,45 @@ class _DetailTanamanPageState extends ConsumerState<DetailTanamanPage> {
                           },
                         ),
 
-                        if (activePlant.description != null &&
-                            activePlant.description!.isNotEmpty) ...[
-                          const SizedBox(height: 20),
-                          DetailTanamanDescription(
-                            description: activePlant.description!,
+                        // Card 2: List Manfaat dan Khasiat
+                        if (activePlant.benefits.isNotEmpty) ...[
+                          const SizedBox(height: 22),
+                          DetailTanamanBenefits(
+                            benefits: activePlant.benefits,
                           ),
                         ],
 
-                        if (activePlant.benefits.isNotEmpty) ...[
-                          const SizedBox(height: 20),
-                          DetailTanamanBenefits(benefits: activePlant.benefits),
-                        ],
-
+                        // Card 3: Rekomendasi Olahan / Resep Ramuan
                         if (activePlant.recommendation != null) ...[
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 22),
                           DetailTanamanRecommendation(
                             recommendation: activePlant.recommendation!,
                           ),
                         ],
 
+                        // Card 4: Video Tutorial Terkait
                         if (activePlant.youtube != null &&
                             activePlant.youtube!.trim().isNotEmpty) ...[
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 22),
                           DetailTanamanYoutube(
                             youtubeUrl: activePlant.youtube!,
                             plantName: activePlant.name,
                           ),
                         ],
-
-                        const SizedBox(height: 48),
                       ],
                     ),
-                  );
-                },
+                  ),
+
+                  // 3. Floating Circular Back Button di Atas Hero Image (Kiri Atas)
+                  Positioned(
+                    top: topPadding + 12,
+                    left: 16,
+                    child: DetailTanamanBackButton(onBack: _handleBack),
+                  ),
+                ],
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

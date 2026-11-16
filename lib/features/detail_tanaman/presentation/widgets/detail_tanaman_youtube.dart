@@ -3,9 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared/components/colors/app_colors.dart';
 import '../../../../shared/components/typography/app_typography.dart';
 
-/// Widget Kolom Video Tutorial Youtube Terkait
-/// Sesuai desain: Header icon youtube merah & teks "Video Tutorial Terkait",
-/// Thumbnail video dengan tombol play merah di tengah, judul video, dan channel info.
+/// Card Video Tutorial Terkait
 class DetailTanamanYoutube extends StatelessWidget {
   final String youtubeUrl;
   final String plantName;
@@ -16,7 +14,7 @@ class DetailTanamanYoutube extends StatelessWidget {
     required this.plantName,
   });
 
-  /// Ekstraksi YouTube Video ID dari berbagai format link
+  /// Ekstraksi YouTube Video ID dari berbagai format URL
   String? _extractVideoId(String url) {
     final cleanUrl = url.trim();
     if (cleanUrl.isEmpty) return null;
@@ -72,112 +70,116 @@ class DetailTanamanYoutube extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFECEFF2)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFF1F5F9)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Icon YouTube Merah & Teks "Video Tutorial Terkait"
+          // 1. Header: Icon YouTube Merah + Teks "Video Tutorial Terkait"
           Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF0000).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Center(
                   child: Icon(
-                    Icons.play_circle_filled_rounded,
-                    color: Color(0xFFFF0000),
-                    size: 20,
+                    Icons.smart_display_rounded,
+                    color: Color(0xFFEF4444),
+                    size: 22,
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Text(
                 'Video Tutorial Terkait',
                 style: AppTypography.plusJakartaSans(
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.titleText,
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
 
-          // Card Video Thumbnail yang dapat diklik
+          // 2. Video Thumbnail dengan Tombol Play Merah di Tengah
           Material(
             color: Colors.transparent,
             child: InkWell(
               onTap: () => _launchYoutube(context),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Gambar Thumbnail dengan Tombol Play Merah di Tengah
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     child: SizedBox(
                       width: double.infinity,
                       height: 175,
                       child: Stack(
-                        fit: StackFit.expand,
+                        alignment: Alignment.center,
                         children: [
-                          Image.network(
-                            thumbnailUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: const Color(0xFF1E293B),
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.video_library_rounded,
-                                    size: 48,
-                                    color: Colors.white54,
+                          Positioned.fill(
+                            child: Image.network(
+                              thumbnailUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: const Color(0xFF1E293B),
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.video_library_rounded,
+                                      size: 48,
+                                      color: Colors.white54,
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
-                          // Overlay gelap halus
-                          Container(
-                            color: Colors.black.withValues(alpha: 0.15),
-                          ),
-                          // Tombol Play Merah Bulat di Tengah
-                          Center(
+                          // Subtle Dark Gradient Overlay
+                          Positioned.fill(
                             child: Container(
-                              width: 52,
-                              height: 52,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE50914),
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black26,
-                                    blurRadius: 10,
-                                    offset: Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(
+                              color: Colors.black.withValues(alpha: 0.15),
+                            ),
+                          ),
+                          // Tombol Play Merah Melingkar di Tengah
+                          Container(
+                            width: 50,
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDC2626), // Crimson Red
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Center(
+                              child: Icon(
                                 Icons.play_arrow_rounded,
                                 color: Colors.white,
-                                size: 34,
+                                size: 30,
                               ),
                             ),
                           ),
@@ -188,51 +190,29 @@ class DetailTanamanYoutube extends StatelessWidget {
 
                   const SizedBox(height: 12),
 
-                  // Judul Video Tutorial
+                  // Judul Video
                   Text(
                     'Cara Tepat Merebus & Mengolah $plantName Agar Nutrisi Tidak Hilang',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.plusJakartaSans(
-                      fontSize: 14,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.black,
+                      color: AppColors.titleText,
                       height: 1.35,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
 
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
 
-                  // Info Tambahan Channel & View
-                  Row(
-                    children: [
-                      Text(
-                        'Dapur Herbal Sehat',
-                        style: AppTypography.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF64748B),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        width: 3,
-                        height: 3,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF64748B),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Video Edukasi',
-                        style: AppTypography.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF64748B),
-                        ),
-                      ),
-                    ],
+                  // Channel & View Info
+                  Text(
+                    'Dapur Herbal Sehat • 245rb kali ditonton',
+                    style: AppTypography.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF94A3B8),
+                    ),
                   ),
                 ],
               ),
@@ -243,4 +223,3 @@ class DetailTanamanYoutube extends StatelessWidget {
     );
   }
 }
-

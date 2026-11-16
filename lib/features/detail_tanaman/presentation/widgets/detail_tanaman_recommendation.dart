@@ -4,8 +4,8 @@ import '../../../../shared/components/typography/app_special_text.dart';
 import '../../../../shared/components/typography/app_typography.dart';
 import '../../../katalog/models/herb_item.dart';
 
-/// Widget Rekomendasi Olahan / Resep Ramuan Herbal
-class DetailTanamanRecommendation extends StatelessWidget {
+/// Card Rekomendasi Olahan / Resep Ramuan Herbal
+class DetailTanamanRecommendation extends StatefulWidget {
   final HerbRecommendationItem recommendation;
 
   const DetailTanamanRecommendation({
@@ -14,157 +14,193 @@ class DetailTanamanRecommendation extends StatelessWidget {
   });
 
   @override
+  State<DetailTanamanRecommendation> createState() =>
+      _DetailTanamanRecommendationState();
+}
+
+class _DetailTanamanRecommendationState
+    extends State<DetailTanamanRecommendation> {
+  int _selectedTabIndex = 0;
+
+  @override
   Widget build(BuildContext context) {
+    final rec = widget.recommendation;
+
+    // Nama-nama tab olahan (menggunakan nama resep aktif sebagai tab pertama)
+    final mainTabName = rec.name.trim().isNotEmpty
+        ? (rec.name.length > 15 ? 'Seduhan Teh' : rec.name)
+        : 'Seduhan Teh';
+    final tabs = [mainTabName, 'Sayur Bening', 'Bubuk/Masker'];
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFECEFF2)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFF1F5F9)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 1. Header: Icon Medali/Pita + Teks "Rekomendasi Olahan"
           Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.accentGreen,
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Center(
                   child: Icon(
-                    Icons.menu_book_rounded,
-                    size: 18,
-                    color: AppColors.mainGreen,
+                    Icons.workspace_premium_rounded,
+                    size: 22,
+                    color: Color(0xFF2563EB),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Rekomendasi Pengolahan',
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.titleText,
-                  ),
+              const SizedBox(width: 12),
+              Text(
+                'Rekomendasi Olahan',
+                style: AppTypography.plusJakartaSans(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.titleText,
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          if (recommendation.name.isNotEmpty) ...[
-            Text(
-              recommendation.name,
-              style: AppTypography.plusJakartaSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.black,
-              ),
+
+          const SizedBox(height: 16),
+
+          // 2. Baris Kapsul Tab Olahan (Seduhan Teh, Sayur Bening, dsb)
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(24),
             ),
-            const SizedBox(height: 4),
-          ],
-          if (recommendation.description.isNotEmpty) ...[
-            Text(
-              recommendation.description,
-              style: AppTypography.plusJakartaSans(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w400,
-                color: AppColors.bodyText,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (recommendation.warning.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFFCA5A5)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 18,
-                    color: Color(0xFFDC2626),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(tabs.length, (index) {
+                final isSelected = _selectedTabIndex == index;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedTabIndex = index;
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? const Color(0xFF475569) // Dark Slate Gray
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     child: Text(
-                      recommendation.warning,
+                      tabs[index],
                       style: AppTypography.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF991B1B),
-                        height: 1.4,
+                        fontSize: 11.5,
+                        fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.w500,
+                        color: isSelected
+                            ? Colors.white
+                            : const Color(0xFF64748B),
                       ),
                     ),
                   ),
-                ],
+                );
+              }),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // 3. Deskripsi Singkat Metode Pengolahan
+          if (rec.description.trim().isNotEmpty) ...[
+            Text(
+              rec.description,
+              style: AppTypography.plusJakartaSans(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF475569),
+                height: 1.5,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
           ],
-          if (recommendation.steps.isNotEmpty) ...[
+
+          // 4. Subjudul "Langkah-Langkah"
+          if (rec.steps.isNotEmpty) ...[
             Text(
-              'Langkah Pembuatan:',
+              'Langkah-Langkah',
               style: AppTypography.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
                 color: AppColors.titleText,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+
+            // 5. List Langkah dengan Nomor Berlingkar
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.zero,
-              itemCount: recommendation.steps.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemCount: rec.steps.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 14),
               itemBuilder: (context, index) {
-                final step = recommendation.steps[index];
+                final step = rec.steps[index];
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CircleAvatar(
-                      radius: 11,
-                      backgroundColor: AppColors.mainGreen,
-                      child: Text(
-                        '${step.stepNumber}',
-                        style: AppTypography.plusJakartaSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                    // Lingkaran Nomor Langkah
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFEFF6FF),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${step.stepNumber}',
+                          style: AppTypography.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF2563EB),
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
+
+                    // Teks Judul & Deskripsi Langkah
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (step.name.isNotEmpty) ...[
+                          if (step.name.trim().isNotEmpty) ...[
                             Text(
                               step.name,
                               style: AppTypography.plusJakartaSans(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.black,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.titleText,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -174,7 +210,7 @@ class DetailTanamanRecommendation extends StatelessWidget {
                             style: AppTypography.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w400,
-                              color: AppColors.bodyText,
+                              color: const Color(0xFF64748B),
                               height: 1.45,
                             ),
                             textAlign: TextAlign.left,
@@ -186,10 +222,56 @@ class DetailTanamanRecommendation extends StatelessWidget {
                 );
               },
             ),
+            const SizedBox(height: 18),
+          ],
+
+          // 6. Box Catatan Keamanan (Peringatan / Warning)
+          if (rec.warning.trim().isNotEmpty) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2), // Soft Pinkish Red
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFEE2E2)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 16,
+                        color: Color(0xFFEF4444),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Catatan Keamanan',
+                        style: AppTypography.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFEF4444),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    rec.warning,
+                    style: AppTypography.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF7F1D1D),
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ],
       ),
     );
   }
 }
-

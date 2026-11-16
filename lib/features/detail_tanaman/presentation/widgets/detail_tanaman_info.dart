@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/components/colors/app_colors.dart';
+import '../../../../shared/components/typography/app_special_text.dart';
 import '../../../../shared/components/typography/app_typography.dart';
 import '../../../katalog/models/herb_item.dart';
 
-/// Widget Informasi Inti Tanaman: Nama, Nama Latin, Famili, & Tags serta tombol Bookmark di kanan
+/// Card Informasi Utama Tanaman:
+/// Berisi Nama, Latin, Bookmark, Tag Pills, Famili, dan Deskripsi
 class DetailTanamanInfo extends StatelessWidget {
   final HerbItem plant;
   final bool isBookmarked;
@@ -20,24 +22,25 @@ class DetailTanamanInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFECEFF2)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFF1F5F9)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 1. Header: Nama & Latin + Tombol Bookmark
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -46,102 +49,135 @@ class DetailTanamanInfo extends StatelessWidget {
                     Text(
                       plant.name,
                       style: AppTypography.plusJakartaSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.black,
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.titleText,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       plant.latinName,
                       style: AppTypography.plusJakartaSans(
                         fontSize: 13,
-                        fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.w500,
+                        fontStyle: FontStyle.italic,
                         color: AppColors.mutedText,
                       ),
                     ),
                   ],
                 ),
               ),
-              // Tombol Bookmark di posisi bekas label herbal
+              const SizedBox(width: 8),
+              // Tombol Bookmark Icon
               Material(
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: onBookmarkTap,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isBookmarked
-                          ? AppColors.mainGreen.withValues(alpha: 0.1)
-                          : const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
                     child: Icon(
                       isBookmarked
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      color: isBookmarked ? AppColors.mainGreen : const Color(0xFF475569),
-                      size: 24,
+                      color: isBookmarked
+                          ? AppColors.mainGreen
+                          : const Color(0xFF64748B),
+                      size: 26,
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          if (plant.family != null && plant.family!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Icon(
-                  Icons.category_outlined,
-                  size: 16,
-                  color: Color(0xFF64748B),
+
+          const SizedBox(height: 16),
+
+          // 2. Baris Tag Pills (Kiri) & Family (Kanan)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Tags dalam Badge Pil Biru Muda
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: plant.tags.map((tag) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF), // Soft Blue
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        tag,
+                        style: AppTypography.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF2563EB), // Vibrant Blue
+                        ),
+                      ),
+                    );
+                  }).toList(),
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  'Famili: ',
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF64748B),
-                  ),
-                ),
-                Text(
-                  plant.family!,
-                  style: AppTypography.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    fontStyle: FontStyle.italic,
-                    color: AppColors.titleText,
-                  ),
+              ),
+
+              // Family di sisi kanan
+              if (plant.family != null && plant.family!.trim().isNotEmpty) ...[
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'Family',
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF94A3B8),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      plant.family!,
+                      style: AppTypography.plusJakartaSans(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.titleText,
+                      ),
+                    ),
+                  ],
                 ),
               ],
+            ],
+          ),
+
+          // 3. Seksi Deskripsi Tanaman
+          if (plant.description != null &&
+              plant.description!.trim().isNotEmpty) ...[
+            const SizedBox(height: 22),
+            Text(
+              'Deskripsi',
+              style: AppTypography.plusJakartaSans(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.titleText,
+              ),
             ),
-          ],
-          if (plant.tags.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: plant.tags.map((tag) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    tag,
-                    style: AppTypography.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF475569),
-                    ),
-                  ),
-                );
-              }).toList(),
+            const SizedBox(height: 8),
+            AppSpecialText(
+              text: plant.description!,
+              style: AppTypography.plusJakartaSans(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF475569),
+                height: 1.58,
+              ),
+              textAlign: TextAlign.justify,
+              paragraphSpacing: 10.0,
             ),
           ],
         ],
