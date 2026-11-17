@@ -22,58 +22,125 @@ class BookmarkPage extends ConsumerStatefulWidget {
 class _BookmarkPageState extends ConsumerState<BookmarkPage> {
   // 0: Daun Herbal, 1: Artikel
   int _selectedTabIndex = 0;
+  PageController? _pageController;
+
+  PageController get _controller =>
+      _pageController ??= PageController(initialPage: _selectedTabIndex);
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _selectedTabIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController?.dispose();
+    super.dispose();
+  }
+
+  void _onTabTapped(int index) {
+    if (_selectedTabIndex == index) return;
+    setState(() => _selectedTabIndex = index);
+    _controller.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final contentWidth = screenWidth * 0.90;
+
     return Scaffold(
       backgroundColor: const Color(0xFFFBFBFB),
       extendBody: true,
       body: SafeArea(
         bottom: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: MediaQuery.sizeOf(context).width * 0.90,
-            child: CustomScrollView(
-              slivers: [
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        child: Column(
+          children: [
+            const SizedBox(height: 16),
 
-                // Header Judul: "Bookmark"
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Text(
-                      'Bookmark',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.h2.copyWith(
-                        color: AppColors.black,
+            // Header Judul: "Bookmark" (90% width)
+            SizedBox(
+              width: contentWidth,
+              child: Text(
+                'Bookmark',
+                textAlign: TextAlign.center,
+                style: AppTypography.h2.copyWith(
+                  color: AppColors.black,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Tab Bar: "Daun Herbal" & "Artikel" (90% width)
+            SizedBox(
+              width: contentWidth,
+              child: _buildTabBar(),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Konten Swipeable PageView (Swipe ke kiri atau kanan)
+            Expanded(
+              child: PageView(
+                controller: _controller,
+                physics: const BouncingScrollPhysics(),
+                onPageChanged: (index) {
+                  if (_selectedTabIndex != index) {
+                    setState(() => _selectedTabIndex = index);
+                  }
+                },
+                children: [
+                  // Tab 0: Daun Herbal
+                  _KeepAliveWrapper(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        width: contentWidth,
+                        child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          slivers: [
+                            _buildHerbBookmarkList(),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 120),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-                // Tab Bar: "Daun Herbal" & "Artikel"
-                SliverToBoxAdapter(
-                  child: _buildTabBar(),
-                ),
-
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-                // Konten List sesuai tab aktif
-                if (_selectedTabIndex == 0)
-                  _buildHerbBookmarkList()
-                else
-                  _buildArticleBookmarkList(),
-
-                // Padding bawah agar kartu terakhir tidak tertutup floating bottom bar
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: 120),
-                ),
-              ],
+                  // Tab 1: Artikel
+                  _KeepAliveWrapper(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        width: contentWidth,
+                        child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          slivers: [
+                            _buildArticleBookmarkList(),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 120),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
       bottomNavigationBar: widget.showBottomBar
@@ -136,9 +203,7 @@ class _BookmarkPageState extends ConsumerState<BookmarkPage> {
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    setState(() => _selectedTabIndex = 0);
-                  },
+                  onTap: () => _onTabTapped(0),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Center(
@@ -163,9 +228,7 @@ class _BookmarkPageState extends ConsumerState<BookmarkPage> {
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    setState(() => _selectedTabIndex = 1);
-                  },
+                  onTap: () => _onTabTapped(1),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Center(
@@ -198,23 +261,32 @@ class _BookmarkPageState extends ConsumerState<BookmarkPage> {
                 color: const Color(0xFFE5E7EB),
               ),
 
-              // Garis hijau aktif
-              AnimatedAlign(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOut,
-                alignment: _selectedTabIndex == 0
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
-                child: FractionallySizedBox(
-                  widthFactor: 0.5,
-                  child: Container(
-                    height: 2.5,
-                    decoration: BoxDecoration(
-                      color: AppColors.mainGreen,
-                      borderRadius: BorderRadius.circular(2),
+              // Garis hijau aktif yang bergerak halus mengikuti swipe / drag
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  double page = _selectedTabIndex.toDouble();
+                  if (_controller.hasClients &&
+                      _controller.position.hasContentDimensions) {
+                    page = _controller.page ?? _selectedTabIndex.toDouble();
+                  }
+                  // Map page (0.0 .. 1.0) ke range alignment (-1.0 .. 1.0)
+                  final alignmentX = (page * 2.0) - 1.0;
+
+                  return Align(
+                    alignment: Alignment(alignmentX.clamp(-1.0, 1.0), 0.0),
+                    child: FractionallySizedBox(
+                      widthFactor: 0.5,
+                      child: Container(
+                        height: 2.5,
+                        decoration: BoxDecoration(
+                          color: AppColors.mainGreen,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ],
           ),
@@ -340,5 +412,26 @@ class _BookmarkPageState extends ConsumerState<BookmarkPage> {
         childCount: articleBookmarks.length,
       ),
     );
+  }
+}
+
+/// Helper wrapper agar posisi scroll masing-masing tab tidak ter-reset saat di-swipe
+class _KeepAliveWrapper extends StatefulWidget {
+  final Widget child;
+  const _KeepAliveWrapper({required this.child});
+
+  @override
+  State<_KeepAliveWrapper> createState() => _KeepAliveWrapperState();
+}
+
+class _KeepAliveWrapperState extends State<_KeepAliveWrapper>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
