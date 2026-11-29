@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../shared/components/colors/app_colors.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/components/colors/app_colors.dart';
+import '../../../shared/components/typography/app_typography.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -43,11 +44,11 @@ class _SplashPageState extends State<SplashPage> {
       body: Center(
         child: RichText(
           textAlign: TextAlign.center,
-          text: const TextSpan(
+          text: TextSpan(
             children: [
               TextSpan(
                 text: 'Herb',
-                style: TextStyle(
+                style: AppTypography.plusJakartaSans(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -55,7 +56,7 @@ class _SplashPageState extends State<SplashPage> {
               ),
               TextSpan(
                 text: 'Scan',
-                style: TextStyle(
+                style: AppTypography.plusJakartaSans(
                   fontSize: 36,
                   fontWeight: FontWeight.normal,
                   color: Colors.white,

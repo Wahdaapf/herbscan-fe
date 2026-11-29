@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../colors/app_colors.dart';
+import '../typography/app_typography.dart';
 
 class AppButton extends StatefulWidget {
   final String label;
@@ -40,11 +41,8 @@ class _AppButtonState extends State<AppButton> {
           child: Center(
             child: Text(
               widget.label,
-              style: const TextStyle(
-                color: AppColors.white,
+              style: AppTypography.button.copyWith(
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.2,
               ),
             ),
           ),
