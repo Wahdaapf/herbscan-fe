@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:herbscan/core/storage/local_storage.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/buttons/app_button.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
@@ -87,8 +88,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
     setState(() => _currentPage = index);
   }
 
-  void _onButtonPressed() {
-    context.go('/dashboard');
+  Future<void> _onButtonPressed() async {
+    await LocalStorage.setString('has_seen_onboarding', 'true');
+    if (mounted) {
+      context.go('/dashboard');
+    }
   }
 
   @override
