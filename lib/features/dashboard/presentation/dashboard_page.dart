@@ -464,6 +464,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 title: item.plantName,
                 subtitle: item.latinName,
                 accuracy: item.accuracy,
+                imageUrl: item.imageUrl,
+                imagePath: item.imagePath,
                 onTap: () => _showScanDetailModal(item),
               ),
             );

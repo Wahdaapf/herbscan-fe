@@ -13,8 +13,8 @@ class HistoryNotifier extends Notifier<List<HistoryItem>> {
     _isLoaded = false;
     // Muat riwayat tersimpan dari LocalStorage secara asynchronous
     Future.microtask(() => loadHistory());
-    // Nilai default awal langsung menampilkan initial mock data agar UI tidak kosong sesaat
-    return List.from(initialMockHistory);
+    // Default awal kosong
+    return const [];
   }
 
   /// Memuat riwayat dari local storage
@@ -29,8 +29,7 @@ class HistoryNotifier extends Notifier<List<HistoryItem>> {
             .toList();
         state = list;
       } else {
-        // Simpan mock awal jika belum pernah ada data tersimpan
-        await _saveToStorage(state);
+        state = [];
       }
       _isLoaded = true;
     } catch (e) {

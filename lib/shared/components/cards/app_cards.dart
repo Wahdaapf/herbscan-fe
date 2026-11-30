@@ -124,6 +124,9 @@ class AppCard {
     required String subtitle,
     required String accuracy,
     String accuracyLabel = 'Tingkat Akurasi',
+    String? imageUrl,
+    String? imagePath,
+    Uint8List? imageBytes,
     IconData icon = Icons.eco_rounded,
     Color iconBackgroundColor = const Color(0xFF0C4F2B),
     VoidCallback? onTap,
@@ -134,6 +137,9 @@ class AppCard {
       subtitle: subtitle,
       accuracy: accuracy,
       accuracyLabel: accuracyLabel,
+      imageUrl: imageUrl,
+      imagePath: imagePath,
+      imageBytes: imageBytes,
       icon: icon,
       iconBackgroundColor: iconBackgroundColor,
       onTap: onTap,
@@ -845,6 +851,9 @@ class AppCard5 extends StatelessWidget {
   final String subtitle;
   final String accuracy;
   final String accuracyLabel;
+  final String? imageUrl;
+  final String? imagePath;
+  final Uint8List? imageBytes;
   final IconData icon;
   final Color iconBackgroundColor;
   final VoidCallback? onTap;
@@ -855,10 +864,70 @@ class AppCard5 extends StatelessWidget {
     required this.subtitle,
     required this.accuracy,
     this.accuracyLabel = 'Tingkat Akurasi',
+    this.imageUrl,
+    this.imagePath,
+    this.imageBytes,
     this.icon = Icons.eco_rounded,
     this.iconBackgroundColor = const Color(0xFF0C4F2B),
     this.onTap,
   });
+
+  Widget _buildLeadingThumbnail() {
+    if (imageBytes != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Image.memory(
+            imageBytes!,
+            fit: BoxFit.cover,
+          ),
+        ),
+      );
+    }
+    if (imagePath != null && imagePath!.isNotEmpty) {
+      final file = File(imagePath!);
+      if (file.existsSync()) {
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Image.file(
+              file,
+              fit: BoxFit.cover,
+            ),
+          ),
+        );
+      }
+    }
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: _buildNetworkImage(imageUrl!),
+        ),
+      );
+    }
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: iconBackgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Center(
+        child: Icon(
+          icon,
+          color: Colors.white,
+          size: 24,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -885,22 +954,8 @@ class AppCard5 extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // Icon Box Kotak Hijau Daun
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBackgroundColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: Icon(
-                    icon,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-              ),
+              // Gambar Hasil Scan atau Icon Fallback
+              _buildLeadingThumbnail(),
               const SizedBox(width: 14),
 
               // Judul & Nama Latin

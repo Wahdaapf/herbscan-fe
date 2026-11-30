@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/storage/local_storage.dart';
 import '../../../shared/components/colors/app_colors.dart';
 import '../../../shared/components/typography/app_typography.dart';
 
@@ -18,8 +19,13 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(seconds: 5), () {
-      if (mounted) {
+    _timer = Timer(const Duration(seconds: 3), () async {
+      if (!mounted) return;
+      final hasSeenOnboarding = await LocalStorage.getString('has_seen_onboarding');
+      if (!mounted) return;
+      if (hasSeenOnboarding == 'true') {
+        context.go('/dashboard');
+      } else {
         context.go('/onboarding');
       }
     });

@@ -24,7 +24,21 @@ class AppEnv {
   static String plantDetail(String classId) => '$baseUrl/api/plants/$classId';
   static String get classify => '$baseUrl/api/classify';
 
-  /// Helper untuk URL file gambar di folder uploads
+  /// Helper untuk URL gambar statis tanaman katalog & detail (/static/plants/{filename})
+  static String plantImageUrl(String filename) {
+    if (filename.startsWith('http://') || filename.startsWith('https://')) {
+      return filename;
+    }
+    final clean = filename.startsWith('/') ? filename.substring(1) : filename;
+    if (clean.startsWith('static/plants/')) {
+      return '$baseUrl/$clean';
+    }
+    // Jika hanya filename (misal "jahe.jpg" atau "belimbing_wuluh.jpg")
+    final nameOnly = clean.split(RegExp(r'[\\/]')).last;
+    return '$baseUrl/static/plants/$nameOnly';
+  }
+
+  /// Helper untuk URL file gambar hasil scan / upload di folder uploads (/uploads/{filename})
   static String uploadUrl(String filename) {
     if (filename.startsWith('http://') || filename.startsWith('https://')) {
       return filename;
