@@ -36,10 +36,10 @@ class HerbBenefitItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'icon': icon,
-        'name': name,
-        'description': description,
-      };
+    'icon': icon,
+    'name': name,
+    'description': description,
+  };
 }
 
 /// Model untuk langkah-langkah pengolahan dalam "recommendation.step"
@@ -65,10 +65,10 @@ class HerbStepItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'step_number': stepNumber,
-        'name': name,
-        'description': description,
-      };
+    'step_number': stepNumber,
+    'name': name,
+    'description': description,
+  };
 }
 
 /// Model untuk rekomendasi pengolahan/resep dalam objek "recommendation"
@@ -106,11 +106,11 @@ class HerbRecommendationItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'description': description,
-        'warning': warning,
-        'step': steps.map((e) => e.toJson()).toList(),
-      };
+    'name': name,
+    'description': description,
+    'warning': warning,
+    'step': steps.map((e) => e.toJson()).toList(),
+  };
 }
 
 /// Model Utama Tanaman Herbal (Menyesuaikan Skema Lengkap Firebase & API)
@@ -199,15 +199,17 @@ class HerbItem {
       );
     }
 
-    // 4. Parsing Image & ImageUrl
-    final rawImage = (json['image'] ?? json['image_url'] ?? json['imageUrl'])
+    // 4. Parsing Image & ImageUrl khusus katalog & detail (/static/plants/{filename})
+    final rawImage =
+        (json['image'] ?? json['image_url'] ?? json['imageUrl'])
             ?.toString()
             .trim() ??
         'jahe.jpg';
-    final imageUrl = AppEnv.uploadUrl(rawImage);
+    final imageUrl = AppEnv.plantImageUrl(rawImage);
 
     // 5. Status Herbal
-    final isHerbal = (json['is_herbal'] as bool?) ??
+    final isHerbal =
+        (json['is_herbal'] as bool?) ??
         (rawKategoriId != 'bukan_herbal' && rawId != 'bukan_herbal');
 
     // 6. Penentuan Kategori Filter UI (Semua, Imunitas, Diabetes, Kolesterol, Darah Tinggi, Pencernaan, Batuk & Flu)
