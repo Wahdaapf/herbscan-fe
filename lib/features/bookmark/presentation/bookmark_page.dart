@@ -333,7 +333,7 @@ class _BookmarkPageState extends ConsumerState<BookmarkPage> {
             child: AppCard.type3(
               title: herb.name,
               subtitle: herb.latinName,
-              imageUrl: herb.imageUrl,
+              imageUrl: herb.catalogImageUrl,
               tags: herb.tags,
               isBookmarked: true,
               onBookmarkTap: () {
