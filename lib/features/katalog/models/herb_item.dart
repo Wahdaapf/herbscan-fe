@@ -200,12 +200,25 @@ class HerbItem {
     }
 
     // 4. Parsing Image & ImageUrl khusus katalog & detail (/static/plants/{filename})
+    // Catatan: field `image` dari backend belum konsisten (semua tanaman masih
+    // "jahe.jpg"). Karena itu URL utama diturunkan dari class_id agar selalu
+    // mengarah ke file yang benar; variasi ekstensi ditangani FallbackNetworkImage.
     final rawImage =
         (json['image'] ?? json['image_url'] ?? json['imageUrl'])
             ?.toString()
             .trim() ??
-        'jahe.jpg';
-    final imageUrl = AppEnv.plantImageUrl(rawImage);
+        '';
+    final rawImageUrl =
+        (json['image_url'] ?? json['imageUrl'])?.toString().trim() ?? '';
+    final explicitUrl = rawImageUrl.startsWith('http')
+        ? rawImageUrl
+        : (rawImage.startsWith('http') ? rawImage : '');
+    final slug = rawId.isNotEmpty
+        ? rawId
+        : rawImage.replaceFirst(RegExp(r'\.[^.]+$'), '');
+    final imageUrl = explicitUrl.isNotEmpty
+        ? explicitUrl
+        : AppEnv.plantImageUrl('$slug.jpeg');
 
     // 5. Status Herbal
     final isHerbal =
@@ -275,7 +288,7 @@ class HerbItem {
       benefits: benefitList,
       recommendation: recItem,
       youtube: rawYoutube,
-      image: rawImage,
+      image: rawImage.isNotEmpty ? rawImage : '$slug.jpeg',
       imageUrl: imageUrl,
       categories: categories.toList(),
       isBookmarked: json['isBookmarked'] as bool? ?? false,
