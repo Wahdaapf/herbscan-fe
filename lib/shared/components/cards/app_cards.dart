@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../colors/app_colors.dart';
+import '../images/fallback_network_image.dart';
 import '../typography/app_typography.dart';
 
 // =============================================================================
@@ -1208,46 +1209,41 @@ class AppCard6 extends StatelessWidget {
 // =============================================================================
 
 Widget _buildNetworkImage(String url) {
-  return Image.network(
-    url,
+  return FallbackNetworkImage(
+    url: url,
     fit: BoxFit.cover,
-    loadingBuilder: (context, child, loadingProgress) {
-      if (loadingProgress == null) return child;
-      return Container(
-        color: const Color(0xFFF1F5F9),
-        child: const Center(
-          child: SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.mainGreen,
-            ),
-          ),
-        ),
-      );
-    },
-    errorBuilder: (context, error, stackTrace) {
-      return Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.midGreen.withValues(alpha: 0.25),
-              AppColors.accentGreen.withValues(alpha: 0.5),
-            ],
-          ),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.eco_rounded,
-            size: 32,
+    placeholder: Container(
+      color: const Color(0xFFF1F5F9),
+      child: const Center(
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
             color: AppColors.mainGreen,
           ),
         ),
-      );
-    },
+      ),
+    ),
+    errorWidget: Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.midGreen.withValues(alpha: 0.25),
+            AppColors.accentGreen.withValues(alpha: 0.5),
+          ],
+        ),
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.eco_rounded,
+          size: 32,
+          color: AppColors.mainGreen,
+        ),
+      ),
+    ),
   );
 }
 
