@@ -151,6 +151,21 @@ class HerbItem {
 
   String get classId => id;
 
+  /// URL gambar katalog yang selalu diturunkan dari class_id.
+  /// Dipakai saat render ulang data tersimpan (mis. bookmark) agar gambarnya
+  /// sama dengan katalog dan tidak memakai URL lama yang mungkin usang.
+  String get catalogImageUrl {
+    final slug = id.trim();
+    if (slug.isEmpty) {
+      if (image.startsWith('http://') || image.startsWith('https://')) {
+        return image;
+      }
+      final fallback = image.replaceFirst(RegExp(r'\.[^.]+$'), '');
+      return AppEnv.plantImageUrl('$fallback.jpeg');
+    }
+    return AppEnv.plantImageUrl('$slug.jpeg');
+  }
+
   /// Helper untuk mengambil nama khasiat dalam bentuk list string sederhana
   List<String> get benefitNames => benefits.map((b) => b.name).toList();
 
