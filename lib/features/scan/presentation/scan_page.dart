@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:herbscan/core/storage/local_storage.dart';
 import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../providers/scan_provider.dart';
 import 'widgets/scan_bottom_controls.dart';
 import 'widgets/scan_camera_preview.dart';
+import 'widgets/scan_guide_overlay.dart';
 import 'widgets/scan_result_bottom_sheet.dart';
 import 'widgets/scan_top_bar.dart';
 import 'widgets/scan_viewfinder_overlay.dart';
@@ -38,6 +40,10 @@ class _ScanPageState extends ConsumerState<ScanPage>
   double _flipAngle = 0.0;
   Uint8List? _lastCapturedImageBytes;
 
+  // --- First Open Guide ---
+  static const String _guideShownKey = 'scan_guide_shown_v1';
+  bool _showGuide = false;
+
   late final AnimationController _laserController;
   late final Animation<double> _laserAnimation;
 
@@ -47,6 +53,25 @@ class _ScanPageState extends ConsumerState<ScanPage>
     WidgetsBinding.instance.addObserver(this);
     _initLaserAnimation();
     _initCamera();
+    _maybeShowGuide();
+  }
+
+  /// Tampilkan overlay panduan foto hanya pada pembukaan kamera pertama kali.
+  Future<void> _maybeShowGuide() async {
+    final shown = await LocalStorage.getString(_guideShownKey);
+    if (shown == 'true' || !mounted) return;
+    setState(() => _showGuide = true);
+  }
+
+  Future<void> _dismissGuide() async {
+    if (!_showGuide) return;
+    setState(() => _showGuide = false);
+    await LocalStorage.setString(_guideShownKey, 'true');
+  }
+
+  /// Buka ulang panduan secara manual lewat tombol bantuan di top bar.
+  void _showGuideManually() {
+    setState(() => _showGuide = true);
   }
 
   void _initLaserAnimation() {
@@ -414,6 +439,7 @@ class _ScanPageState extends ConsumerState<ScanPage>
                   }
                 },
                 onToggleFlash: _toggleFlash,
+                onShowGuide: _showGuideManually,
               ),
             ),
 
@@ -431,6 +457,9 @@ class _ScanPageState extends ConsumerState<ScanPage>
                 onFlipCamera: _flipCamera,
               ),
             ),
+
+            // 6. Overlay Panduan Foto (tampil sekali saat pertama buka kamera)
+            if (_showGuide) ScanGuideOverlay(onDismiss: _dismissGuide),
           ],
         ),
       ),
