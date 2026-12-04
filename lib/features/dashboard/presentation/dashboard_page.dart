@@ -7,6 +7,7 @@ import 'package:herbscan/features/bookmark/providers/bookmark_provider.dart';
 import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
 import 'package:herbscan/features/katalog/models/herb_item.dart';
+import 'package:herbscan/features/katalog/providers/katalog_provider.dart';
 import 'package:herbscan/shared/components/cards/app_cards.dart';
 import 'package:herbscan/shared/components/colors/app_colors.dart';
 import 'package:herbscan/shared/components/icons/app_scan_icon.dart';
@@ -34,28 +35,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     'Diabetes',
     'Kolesterol',
   ];
-
-  static const _sambilotoHerb = HerbItem(
-    id: 'sambiloto',
-    name: 'Sambiloto',
-    latinName: 'Andrographis paniculata',
-    imageUrl:
-        'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
-    image: 'sambiloto.jpg',
-    tags: ['Antioksidan', 'Superfood', 'Antivirus'],
-    isBookmarked: true,
-  );
-
-  static const _kelorHerb = HerbItem(
-    id: 'kelor',
-    name: 'Daun Kelor',
-    latinName: 'Moringa oleifera',
-    imageUrl:
-        'https://images.unsplash.com/photo-1545241047-6083a3684587?w=400&auto=format&fit=crop&q=80',
-    image: 'kelor.jpg',
-    tags: ['Antioksidan', 'Superfood', 'Antivirus'],
-    isBookmarked: true,
-  );
 
   static const _article1 = ArticleItem(
     id: 'art_1',
@@ -679,6 +658,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   // 4. Daun Herbal Popular
   // ===========================================================================
   Widget _buildPopularHerbsSection() {
+    final plantsAsync = ref.watch(katalogProvider).plants;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -747,44 +727,119 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         ),
         const SizedBox(height: 14),
 
-        // Popular Cards (Sambiloto & Daun Kelor) dengan AppCard.type1
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: AppCard.type1(
-                title: 'Sambiloto',
-                subtitle: 'Andrographis paniculata',
-                imageUrl:
-                    'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&auto=format&fit=crop&q=80',
-                tags: const ['Antioksidan', 'Superfood', 'Antivirus'],
-                isBookmarked:
-                    ref.watch(bookmarkProvider).isHerbBookmarked('Sambiloto'),
-                onBookmarkTap: () => _toggleHerbBookmark(_sambilotoHerb),
-                onTap: () {
-                  context.push('/katalog/detail/sambiloto', extra: _sambilotoHerb);
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AppCard.type1(
-                title: 'Daun Kelor',
-                subtitle: 'Moringa oleifera',
-                imageUrl:
-                    'https://images.unsplash.com/photo-1545241047-6083a3684587?w=400&auto=format&fit=crop&q=80',
-                tags: const ['Antioksidan', 'Superfood', 'Antivirus'],
-                isBookmarked:
-                    ref.watch(bookmarkProvider).isHerbBookmarked('Daun Kelor'),
-                onBookmarkTap: () => _toggleHerbBookmark(_kelorHerb),
-                onTap: () {
-                  context.push('/katalog/detail/kelor', extra: _kelorHerb);
-                },
+        // Popular Cards dari backend (GET /api/plants)
+        _buildPopularHerbsContent(plantsAsync),
+      ],
+    );
+  }
+
+  Widget _buildPopularHerbsContent(AsyncValue<List<HerbItem>> plantsAsync) {
+    if (plantsAsync.isLoading && !plantsAsync.hasValue) {
+      return Row(
+        children: [
+          for (var i = 0; i < 2; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            const Expanded(
+              child: AspectRatio(
+                aspectRatio: 0.72,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color(0xFFF1F5F1),
+                    borderRadius: BorderRadius.all(Radius.circular(18)),
+                  ),
+                ),
               ),
             ),
           ],
+        ],
+      );
+    }
+
+    if (plantsAsync.hasError && !plantsAsync.hasValue) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFECEFF2)),
         ),
+        child: Column(
+          children: [
+            Text(
+              'Gagal memuat daun herbal populer.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.mutedText,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () =>
+                  ref.read(katalogProvider.notifier).loadPlants(),
+              child: const Text('Coba lagi'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final allHerbs = plantsAsync.maybeWhen(
+      data: (items) => items.where((h) => h.isHerbal).toList(),
+      orElse: () => <HerbItem>[],
+    );
+    final popular = allHerbs
+        .where((h) =>
+            _selectedCategory == 'Semua' ||
+            h.categories.contains(_selectedCategory))
+        .take(2)
+        .toList();
+
+    if (popular.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFECEFF2)),
+        ),
+        child: Center(
+          child: Text(
+            'Belum ada daun herbal untuk kategori ini.',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.mutedText,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < popular.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          Expanded(child: _buildPopularHerbCard(popular[i])),
+        ],
+        if (popular.length == 1) const Spacer(),
       ],
+    );
+  }
+
+  Widget _buildPopularHerbCard(HerbItem herb) {
+    return AppCard.type1(
+      title: herb.name,
+      subtitle: herb.latinName,
+      imageUrl: herb.imageUrl,
+      tags: herb.tags,
+      isBookmarked:
+          ref.watch(bookmarkProvider).isHerbBookmarked(herb.id),
+      onBookmarkTap: () => _toggleHerbBookmark(herb),
+      onTap: () {
+        context.push('/katalog/detail/${herb.classId}', extra: herb);
+      },
     );
   }
 

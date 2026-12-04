@@ -165,7 +165,7 @@ class _DetailTanamanPageState extends ConsumerState<DetailTanamanPage> {
                 children: [
                   // 1. Hero Image Tanaman di Bagian Paling Atas (Full Bleed)
                   DetailTanamanImage(
-                    imageUrl: activePlant.imageUrl,
+                    imageUrl: activePlant.catalogImageUrl,
                     height: 320,
                   ),
 

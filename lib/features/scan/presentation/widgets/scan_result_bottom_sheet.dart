@@ -168,13 +168,13 @@ class ScanResultBottomSheet extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.mainGreen.withValues(alpha: 0.12),
+                  color: AppColors.mainGreen,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Center(
                   child: Icon(
                     Icons.eco_rounded,
-                    color: AppColors.mainGreen,
+                    color: Colors.white,
                     size: 30,
                   ),
                 ),
@@ -205,7 +205,7 @@ class ScanResultBottomSheet extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.accentGreen.withValues(alpha: 0.7),
+                  color: const Color(0xFFE8F5EA),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -224,7 +224,7 @@ class ScanResultBottomSheet extends StatelessWidget {
           // 3. Khasiat & Karakteristik
           if (benefits.isNotEmpty) ...[
             Text(
-              'Khasiat & Karakteristik:',
+              'Khasiat dan Karakteristik:',
               style: AppTypography.bodyMedium.copyWith(
                 fontWeight: FontWeight.w700,
                 color: AppColors.titleText,
@@ -238,9 +238,9 @@ class ScanResultBottomSheet extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F6F2),
+                    color: const Color(0xFFEDF7EE),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFD6E6D8)),
+                    border: Border.all(color: const Color(0xFFDCEEDD)),
                   ),
                   child: Text(
                     b,
