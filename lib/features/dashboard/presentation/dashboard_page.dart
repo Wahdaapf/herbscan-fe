@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:herbscan/features/artikel/models/article_item.dart';
+import 'package:herbscan/features/artikel/providers/article_provider.dart';
 import 'package:herbscan/features/bookmark/providers/bookmark_provider.dart';
 import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
@@ -35,32 +36,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     'Diabetes',
     'Kolesterol',
   ];
-
-  static const _article1 = ArticleItem(
-    id: 'art_1',
-    title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-    category: 'Tips Dokter',
-    authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
-    imageUrl:
-        'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80',
-    timeAgo: '8 Menit Lalu',
-    isBookmarked: true,
-    content:
-        'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat...',
-  );
-
-  static const _article2 = ArticleItem(
-    id: 'art_2',
-    title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-    category: 'Uji Klinis',
-    authorName: 'Prof. Dr. dr. Hartono, M.Si.',
-    imageUrl:
-        'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
-    timeAgo: '3 Hari Lalu',
-    isBookmarked: true,
-    content:
-        'Universitas Sebelas Maret (UNS) Surakarta secara resmi diresmikan sebagai pusat riset dan hilirisasi fitofarmaka unggulan di Indonesia...',
-  );
 
   void _toggleHerbBookmark(HerbItem item) {
     ref.read(bookmarkProvider.notifier).toggleHerbBookmark(item);
@@ -851,6 +826,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   // 5. Artikel Pilihan
   // ===========================================================================
   Widget _buildFeaturedArticlesSection() {
+    final articlesAsync = ref.watch(articlesProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -861,42 +838,101 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           ),
         ),
         const SizedBox(height: 12),
+        articlesAsync.when(
+          loading: () => Column(
+            children: [
+              for (var i = 0; i < 2; i++) ...[
+                if (i > 0) const SizedBox(height: 12),
+                Container(
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          error: (error, stackTrace) => Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFECEFF2)),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'Gagal memuat artikel.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.mutedText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => ref.invalidate(articlesProvider),
+                  child: const Text('Coba lagi'),
+                ),
+              ],
+            ),
+          ),
+          data: (articles) {
+            if (articles.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFECEFF2)),
+                ),
+                child: Center(
+                  child: Text(
+                    'Belum ada artikel.',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.mutedText,
+                    ),
+                  ),
+                ),
+              );
+            }
 
-        // Artikel 1 dengan AppCard.type4
-        AppCard.type4(
-          category: 'Tips Dokter',
-          timeAgo: '8 Menit Lalu',
-          title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-          authorName: 'dr. Daana Hafidhil Islam S.Pk, M.Si.',
-          imageUrl:
-              'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&auto=format&fit=crop&q=80',
-          isBookmarked:
-              ref.watch(bookmarkProvider).isArticleBookmarked(_article1.id),
-          onBookmarkTap: () => _toggleArticleBookmark(_article1),
-          onTap: () {
-            context.push(
-              '/artikel/detail',
-              extra: _article1,
+            final featured = articles.firstWhere(
+              (article) => article.isFeatured,
+              orElse: () => articles.first,
             );
-          },
-        ),
-        const SizedBox(height: 12),
+            final rest = articles
+                .where((article) => article.id != featured.id)
+                .take(1)
+                .toList();
+            final shown = [featured, ...rest];
 
-        // Artikel 2 dengan AppCard.type4
-        AppCard.type4(
-          category: 'Uji Klinis',
-          timeAgo: '3 Hari Lalu',
-          title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-          authorName: 'Prof. Dr. dr. Hartono, M.Si.',
-          imageUrl:
-              'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
-          isBookmarked:
-              ref.watch(bookmarkProvider).isArticleBookmarked(_article2.id),
-          onBookmarkTap: () => _toggleArticleBookmark(_article2),
-          onTap: () {
-            context.push(
-              '/artikel/detail',
-              extra: _article2,
+            return Column(
+              children: [
+                for (var i = 0; i < shown.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  AppCard.type4(
+                    category: shown[i].category,
+                    timeAgo: shown[i].timeAgo,
+                    title: shown[i].title,
+                    authorName: shown[i].authorName,
+                    imageUrl: shown[i].imageUrl,
+                    isBookmarked: ref
+                        .watch(bookmarkProvider)
+                        .isArticleBookmarked(shown[i].id),
+                    onBookmarkTap: () => _toggleArticleBookmark(shown[i]),
+                    onTap: () {
+                      context.push(
+                        '/artikel/detail',
+                        extra: shown[i],
+                      );
+                    },
+                  ),
+                ],
+              ],
             );
           },
         ),
