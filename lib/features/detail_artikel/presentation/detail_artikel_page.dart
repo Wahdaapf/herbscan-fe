@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../bookmark/providers/bookmark_provider.dart';
 import '../../artikel/models/article_item.dart';
+import '../../artikel/providers/article_provider.dart';
+import '../../../shared/components/colors/app_colors.dart';
 import 'widgets/detail_artikel_bottom_bar.dart';
 import 'widgets/detail_artikel_content.dart';
 import 'widgets/detail_artikel_header.dart';
@@ -31,22 +33,21 @@ class DetailArtikelPage extends ConsumerStatefulWidget {
 }
 
 class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
-  late ArticleItem _article;
-
-  // Default artikel bawaan sesuai visual mockup (Waspadai Gejala Awal Serangan Jantung)
   static const ArticleItem _defaultArticle = ArticleItem(
-    id: 'art_1',
-    title: 'Waspadai Gejala Awal Serangan\nJantung Sedini Mungkin',
-    category: 'Tips Dokter',
-    authorName: 'dr. Burhanuddin Ihsan S.Pk, M.Si.',
-    imageUrl:
-        'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80',
-    timeAgo: '8 Menit Lalu',
-    isBookmarked: false,
-    content:
-        'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat quod quibusdam blanditiis minus veniam eos ullamco facere quo labore mollit facilis distinctio quis minus tempor blanditiis qui qui in quo omnis cumque assumenda nihil quo eligendi et atque autem dolore laborum sunt proident qui pariatur odio quis ducimus tempor dolore pariatur excepturi facilis in sint sit irure non pariatur ut iusto ea occaecat incididunt ut nulla et quidem et nam veniam id maxime non ut proident irure quis consequat velit occaecat in cumque temporibus dolor\n\n'
-        'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat quod quibusdam blanditiis minus veniam eos ullamco facere quo labore mollit facilis distinctio quis minus tempor blanditiis qui qui in quo omnis cumque assumenda nihil quo eligendi et atque autem dolore laborum sunt proident qui pariatur odio quis ducimus tempor dolore pariatur excepturi facilis in sint sit irure non pariatur ut iusto ea occaecat incididunt ut nulla et quidem et nam veniam id maxime non ut proident irure quis consequat velit occaecat in cumque temporibus dolor',
+    id: '',
+    title: 'Artikel Herbal',
+    category: '',
+    authorName: '',
+    imageUrl: '',
+    timeAgo: '',
+    content: '',
   );
+
+  ArticleItem? _apiArticle;
+  bool _isLoading = false;
+  String? _error;
+
+  ArticleItem get _article => widget.article ?? _apiArticle ?? _defaultArticle;
 
   @override
   void initState() {
@@ -64,64 +65,33 @@ class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
   }
 
   void _initArticle() {
-    if (widget.article != null) {
-      _article = widget.article!;
-    } else if (widget.articleId != null) {
-      _article = _findArticleById(widget.articleId!) ?? _defaultArticle;
-    } else {
-      _article = _defaultArticle;
+    _apiArticle = null;
+    _error = null;
+    _isLoading = false;
+
+    if (widget.article != null) return;
+    final id = widget.articleId;
+    if (id != null && id.isNotEmpty) {
+      _isLoading = true;
+      _loadArticle(id);
     }
   }
 
-  ArticleItem? _findArticleById(String id) {
-    final list = [
-      _defaultArticle,
-      const ArticleItem(
-        id: 'featured_1',
-        title:
-            'Potensi Senyawa Flavonoid Pegagan dalam Regenerasi Sel Otak dan Penuaan Dini',
-        description:
-            'Kajian preklinis terbaru membuktikan ekstrak terstandar asiatikosida memicu neurogenesis serta memperkuat daya ingat spasial secara signifikan tanpa efek samping hepatotoksik.',
-        category: 'Fakta Ilmiah',
-        authorName: 'dr. Burhanuddin Ihsan S.Pk, M.Si.',
-        authorInitials: 'BI',
-        imageUrl:
-            'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800&auto=format&fit=crop&q=80',
-        timeAgo: '8 Menit Lalu',
-        content:
-            'Tanaman pegagan (*Centella asiatica*) telah lama dikenal dalam pengobatan tradisional Nusantara dan Ayurveda. **Kajian preklinis terbaru** membuktikan bahwa ekstrak terstandar yang kaya akan senyawa *asiatikosida* dan *madekasosida* memicu **neurogenesis** pada hippocampus otak.\n\n'
-            'Senyawa flavonoid aktif pada pegagan berperan sebagai antioksidan kuat yang melindungi membran sel neuron dari stres oksidatif dan penumpukan plak amiloid-beta. Hal ini memperlambat proses penuaan dini sel otak dan membantu meningkatkan konsentrasi secara signifikan.\n\n'
-            '> Catatan Dokter: Penggunaan herbal pegagan sebaiknya dikonsumsi dengan dosis terukur (300-500 mg ekstrak kering per hari) dan diseduh dengan air bersuhu 70°C–80°C agar kandungan bioaktif tidak rusak.',
-      ),
-      const ArticleItem(
-        id: 'art_2',
-        title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-        category: 'Uji Klinis',
-        authorName: 'Prof. Dr. dr. Hartono, M.Si.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
-        timeAgo: '3 Hari Lalu',
-        content:
-            'Universitas Sebelas Maret (UNS) Surakarta secara resmi diresmikan sebagai pusat riset dan hilirisasi fitofarmaka unggulan di Indonesia. Fasilitas ini menggabungkan uji in vitro, uji in vivo, hingga tahap **uji klinis fase III**.\n\n'
-            'Riset difokuskan pada standarisasi ekstrak rimpang herbal asli nusantara seperti **Curcuma xanthorrhiza** (temulawak) dan **Zingiber officinale** (jahe merah) guna menghasilkan fitofarmaka berdaya saing global.',
-      ),
-      const ArticleItem(
-        id: 'art_3',
-        title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-        category: 'Uji Klinis',
-        authorName: 'Prof. Dr. dr. Hartono, M.Si.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80',
-        timeAgo: '3 Hari Lalu',
-        content:
-            'Pengembangan obat herbal terstandar membutuhkan sinergi multi-disiplin antara farmakologi, bioteknologi, dan dunia klinis modern. Melalui standarisasi senyawa bioaktif, herbal Indonesia siap menjadi alternatif terapi primer.',
-      ),
-    ];
-
+  Future<void> _loadArticle(String id) async {
     try {
-      return list.firstWhere((item) => item.id == id);
-    } catch (_) {
-      return null;
+      final article = await ref.read(articleDetailProvider(id).future);
+      if (!mounted || widget.articleId != id) return;
+      setState(() {
+        _apiArticle = article;
+        _isLoading = false;
+        _error = article == null ? 'Artikel tidak ditemukan.' : null;
+      });
+    } catch (e) {
+      if (!mounted || widget.articleId != id) return;
+      setState(() {
+        _isLoading = false;
+        _error = 'Gagal memuat artikel. Periksa koneksi lalu coba lagi.';
+      });
     }
   }
 
@@ -133,17 +103,87 @@ class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
     }
   }
 
+  Widget _buildStatusScaffold({bool loading = false, String? error}) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFBFBFB),
+      extendBody: true,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                onPressed: _handleBack,
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppColors.titleText,
+                  size: 24,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: loading
+                    ? const CircularProgressIndicator(
+                        color: AppColors.mainGreen,
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.article_outlined,
+                              size: 48,
+                              color: AppColors.mutedText,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              error ?? 'Artikel tidak ditemukan.',
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: () {
+                                final id = widget.articleId;
+                                if (id == null || id.isEmpty) return;
+                                setState(() {
+                                  _isLoading = true;
+                                  _error = null;
+                                });
+                                _loadArticle(id);
+                              },
+                              child: const Text('Coba lagi'),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar:
+          widget.showBottomBar ? const DetailArtikelBottomBar() : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) return _buildStatusScaffold(loading: true);
+    if (_error != null) return _buildStatusScaffold(error: _error);
+
     final screenWidth = MediaQuery.sizeOf(context).width;
     final contentWidth = screenWidth * 0.90;
 
     // Bersihkan judul jika ada newline berlebih
     final cleanTitle = _article.title.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-    final articleContent = (_article.content != null && _article.content!.trim().isNotEmpty)
+    final articleContent = (_article.content != null &&
+            _article.content!.trim().isNotEmpty)
         ? _article.content!
-        : _defaultArticle.content!;
+        : _article.description;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(

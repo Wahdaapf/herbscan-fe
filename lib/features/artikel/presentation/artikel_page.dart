@@ -8,6 +8,7 @@ import 'package:herbscan/shared/components/inputs/app_search_bar.dart';
 import 'package:herbscan/shared/components/navigation/app_bottom_bar.dart';
 import 'package:herbscan/shared/components/typography/app_typography.dart';
 import '../models/article_item.dart';
+import '../providers/article_provider.dart';
 
 class ArtikelPage extends ConsumerStatefulWidget {
   final bool showBottomBar;
@@ -23,20 +24,7 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
   String _searchQuery = '';
   String _selectedCategory = 'Terbaru';
 
-  final List<String> _categories = [
-    'Terbaru',
-    'Fakta Ilmiah',
-    'Hasil Riset',
-    'Tips Kesehatan',
-  ];
-
-  // Artikel Utama (Card Tipe 2)
-  late ArticleItem _featuredArticle;
-
-  // Daftar Artikel Pilihan (Card Tipe 4)
-  late List<ArticleItem> _articles;
-
-  // Data Tahukah Kamu
+  // Data Tahukah Kamu (statis, bukan artikel dari API)
   final List<Map<String, dynamic>> _didYouKnowList = [
     {
       'icon': Icons.device_thermostat_rounded,
@@ -53,123 +41,78 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
   ];
 
   @override
-  void initState() {
-    super.initState();
-
-    _featuredArticle = const ArticleItem(
-      id: 'featured_1',
-      title:
-          'Potensi Senyawa Flavonoid Pegagan dalam Regenerasi Sel Otak dan Penuaan Dini',
-      description:
-          'Kajian preklinis terbaru membuktikan ekstrak terstandar asiatikosida memicu neurogenesis serta memperkuat daya ingat spasial secara signifikan tanpa efek samping hepatotoksik.',
-      category: 'Fakta Ilmiah',
-      authorName: 'dr. Burhanuddin Ihsan S.Pk, M.Si.',
-      authorInitials: 'BI',
-      imageUrl:
-          'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800&auto=format&fit=crop&q=80',
-      timeAgo: '8 Menit Lalu',
-      isBookmarked: false,
-      isFeatured: true,
-      content:
-          'Tanaman pegagan (*Centella asiatica*) telah lama dikenal dalam pengobatan tradisional Nusantara dan Ayurveda. **Kajian preklinis terbaru** membuktikan bahwa ekstrak terstandar yang kaya akan senyawa *asiatikosida* dan *madekasosida* memicu **neurogenesis** pada hippocampus otak.\n\n'
-          'Senyawa flavonoid aktif pada pegagan berperan sebagai antioksidan kuat yang melindungi membran sel neuron dari stres oksidatif dan penumpukan plak amiloid-beta. Hal ini memperlambat proses penuaan dini sel otak dan membantu meningkatkan konsentrasi secara signifikan.\n\n'
-          '> Catatan Dokter: Penggunaan herbal pegagan sebaiknya dikonsumsi dengan dosis terukur (300-500 mg ekstrak kering per hari) dan diseduh dengan air bersuhu 70°C–80°C agar kandungan bioaktif tidak rusak.',
-    );
-
-    _articles = [
-      const ArticleItem(
-        id: 'art_1',
-        title: 'Waspadai Gejala Awal Serangan Jantung Sedini Mungkin',
-        category: 'Tips Dokter',
-        authorName: 'dr. Burhanuddin Ihsan S.Pk, M.Si.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80',
-        timeAgo: '8 Menit Lalu',
-        isBookmarked: false,
-        content:
-            'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat quod quibusdam blanditiis minus veniam eos ullamco facere quo labore mollit facilis distinctio quis minus tempor blanditiis qui qui in quo omnis cumque assumenda nihil quo eligendi et atque autem dolore laborum sunt proident qui pariatur odio quis ducimus tempor dolore pariatur excepturi facilis in sint sit irure non pariatur ut iusto ea occaecat incididunt ut nulla et quidem et nam veniam id maxime non ut proident irure quis consequat velit occaecat in cumque temporibus dolor\n\n'
-            'lorem ipsum dolor sit amet consectetur adipiscing elit id fugiat et voluptas quis quidem accusamus voluptas eum nihil quod occaecat esse ducimus placeat cupidatat quod quibusdam blanditiis minus veniam eos ullamco facere quo labore mollit facilis distinctio quis minus tempor blanditiis qui qui in quo omnis cumque assumenda nihil quo eligendi et atque autem dolore laborum sunt proident qui pariatur odio quis ducimus tempor dolore pariatur excepturi facilis in sint sit irure non pariatur ut iusto ea occaecat incididunt ut nulla et quidem et nam veniam id maxime non ut proident irure quis consequat velit occaecat in cumque temporibus dolor',
-      ),
-      const ArticleItem(
-        id: 'art_2',
-        title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-        category: 'Uji Klinis',
-        authorName: 'Prof. Dr. dr. Hartono, M.Si.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
-        timeAgo: '3 Hari Lalu',
-        isBookmarked: false,
-        content:
-            'Universitas Sebelas Maret (UNS) Surakarta secara resmi diresmikan sebagai pusat riset dan hilirisasi fitofarmaka unggulan di Indonesia. Fasilitas ini menggabungkan uji in vitro, uji in vivo, hingga tahap **uji klinis fase III**.\n\n'
-            'Riset difokuskan pada standarisasi ekstrak rimpang herbal asli nusantara seperti **Curcuma xanthorrhiza** (temulawak) dan **Zingiber officinale** (jahe merah) guna menghasilkan fitofarmaka berdaya saing global.',
-      ),
-      const ArticleItem(
-        id: 'art_3',
-        title: 'UNS Solo Jadi Pusat Pengembangan Obat Herbal',
-        category: 'Uji Klinis',
-        authorName: 'Prof. Dr. dr. Hartono, M.Si.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&auto=format&fit=crop&q=80',
-        timeAgo: '3 Hari Lalu',
-        isBookmarked: false,
-        content:
-            'Pengembangan obat herbal terstandar membutuhkan sinergi multi-disiplin antara farmakologi, bioteknologi, dan dunia klinis modern. Melalui standarisasi senyawa bioaktif, herbal Indonesia siap menjadi alternatif terapi primer.',
-      ),
-    ];
-  }
-
-  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  void _toggleFeaturedBookmark() {
-    ref.read(bookmarkProvider.notifier).toggleArticleBookmark(_featuredArticle);
   }
 
   void _toggleArticleBookmark(ArticleItem item) {
     ref.read(bookmarkProvider.notifier).toggleArticleBookmark(item);
   }
 
-  List<ArticleItem> get _filteredArticles {
-    return _articles.where((item) {
-      final matchesCategory =
-          _selectedCategory == 'Terbaru' ||
-          item.category.toLowerCase().contains(
-            _selectedCategory.toLowerCase(),
-          ) ||
-          (_selectedCategory == 'Tips Kesehatan' &&
-              item.category.toLowerCase().contains('tips'));
-      final matchesSearch =
-          _searchQuery.isEmpty ||
-          item.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          item.category.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          item.authorName.toLowerCase().contains(_searchQuery.toLowerCase());
+  List<String> _categoriesFor(List<ArticleItem> articles) {
+    final categories = <String>{};
+    for (final article in articles) {
+      final category = article.category.trim();
+      if (category.isNotEmpty) categories.add(category);
+    }
+    return ['Terbaru', ...categories];
+  }
+
+  ArticleItem _pickFeatured(List<ArticleItem> articles) {
+    return articles.firstWhere(
+      (article) => article.isFeatured,
+      orElse: () => articles.first,
+    );
+  }
+
+  List<ArticleItem> _filterArticles(
+    List<ArticleItem> articles,
+    ArticleItem featured,
+    String category,
+  ) {
+    final query = _searchQuery.toLowerCase();
+    return articles.where((item) {
+      if (item.id == featured.id) return false;
+      final matchesCategory = category == 'Terbaru' ||
+          item.category.toLowerCase().contains(category.toLowerCase());
+      final matchesSearch = query.isEmpty ||
+          item.title.toLowerCase().contains(query) ||
+          item.description.toLowerCase().contains(query) ||
+          item.category.toLowerCase().contains(query) ||
+          item.authorName.toLowerCase().contains(query);
       return matchesCategory && matchesSearch;
     }).toList();
   }
 
-  bool get _shouldShowFeatured {
+  bool _shouldShowFeatured(ArticleItem featured, String category) {
     if (_searchQuery.isNotEmpty) {
-      return _featuredArticle.title.toLowerCase().contains(
-            _searchQuery.toLowerCase(),
-          ) ||
-          _featuredArticle.description.toLowerCase().contains(
-            _searchQuery.toLowerCase(),
-          ) ||
-          _featuredArticle.authorName.toLowerCase().contains(
-            _searchQuery.toLowerCase(),
-          );
+      final query = _searchQuery.toLowerCase();
+      return featured.title.toLowerCase().contains(query) ||
+          featured.description.toLowerCase().contains(query) ||
+          featured.authorName.toLowerCase().contains(query);
     }
-    if (_selectedCategory == 'Terbaru') return true;
-    return _featuredArticle.category.toLowerCase().contains(
-      _selectedCategory.toLowerCase(),
-    );
+    if (category == 'Terbaru') return true;
+    return featured.category.toLowerCase().contains(category.toLowerCase());
   }
 
   @override
   Widget build(BuildContext context) {
+    final articlesAsync = ref.watch(articlesProvider);
+    final articles = articlesAsync.maybeWhen(
+      data: (items) => items,
+      orElse: () => const <ArticleItem>[],
+    );
+    final categories = _categoriesFor(articles);
+    final activeCategory =
+        categories.contains(_selectedCategory) ? _selectedCategory : 'Terbaru';
+    final featured = articles.isEmpty ? null : _pickFeatured(articles);
+    final filtered = featured == null
+        ? const <ArticleItem>[]
+        : _filterArticles(articles, featured, activeCategory);
+    final showFeatured =
+        featured != null && _shouldShowFeatured(featured, activeCategory);
+
     return Scaffold(
       backgroundColor: const Color(0xFFFBFBFB),
       extendBody: true,
@@ -217,25 +160,33 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
                         const SizedBox(height: 16),
 
                         // Kategori Pills / Chips
-                        _buildCategoryPills(),
+                        _buildCategoryPills(categories, activeCategory),
 
                         const SizedBox(height: 20),
 
                         // Kartu Artikel Utama (Card Tipe 2)
-                        if (_shouldShowFeatured) ...[
+                        if (articlesAsync.isLoading)
+                          _buildArticleLoadingCard()
+                        else if (articlesAsync.hasError)
+                          _buildArticleErrorCard()
+                        else if (featured != null && showFeatured) ...[
                           AppCard.type2(
-                            title: _featuredArticle.title,
-                            description: _featuredArticle.description,
-                            imageUrl: _featuredArticle.imageUrl,
-                            authorName: _featuredArticle.authorName,
-                            authorInitials: _featuredArticle.authorInitials,
-                            timeAgo: _featuredArticle.timeAgo,
+                            title: featured.title,
+                            description: featured.description,
+                            imageUrl: featured.imageUrl,
+                            authorName: featured.authorName,
+                            authorInitials: featured.authorInitials,
+                            timeAgo: featured.timeAgo,
                             isBookmarked: ref
                                 .watch(bookmarkProvider)
-                                .isArticleBookmarked(_featuredArticle.id),
-                            onBookmarkTap: _toggleFeaturedBookmark,
+                                .isArticleBookmarked(featured.id),
+                            onBookmarkTap: () =>
+                                _toggleArticleBookmark(featured),
                             onTap: () {
-                              context.push('/artikel/detail', extra: _featuredArticle);
+                              context.push(
+                                '/artikel/detail',
+                                extra: featured,
+                              );
                             },
                           ),
                           const SizedBox(height: 24),
@@ -247,7 +198,10 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
                         const SizedBox(height: 24),
 
                         // Seksi "Artikel Pilihan" (Card Tipe 4)
-                        _buildFeaturedArticlesSection(),
+                        _buildFeaturedArticlesSection(
+                          filtered,
+                          articlesAsync,
+                        ),
 
                         // Jarak bawah agar kartu pas di atas floating bottom bar
                         const SizedBox(height: 120),
@@ -388,17 +342,65 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
   // ===========================================================================
   // 2. Kategori Filter Pills
   // ===========================================================================
-  Widget _buildCategoryPills() {
+  Widget _buildArticleLoadingCard() {
+    return Column(
+      children: [
+        Container(
+          height: 180,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F5F1),
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  Widget _buildArticleErrorCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      margin: const EdgeInsets.only(bottom: 24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFECEFF2)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            'Gagal memuat artikel.',
+            textAlign: TextAlign.center,
+            style: AppTypography.plusJakartaSans(
+              fontSize: 13,
+              color: AppColors.mutedText,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => ref.invalidate(articlesProvider),
+            child: const Text('Coba lagi'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryPills(
+    List<String> categories,
+    String activeCategory,
+  ) {
     return SizedBox(
       height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
-        itemCount: _categories.length,
+        itemCount: categories.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final cat = _categories[index];
-          final isSelected = cat == _selectedCategory;
+          final cat = categories[index];
+          final isSelected = cat == activeCategory;
 
           return GestureDetector(
             onTap: () {
@@ -538,8 +540,37 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
   // ===========================================================================
   // 4. Seksi "Artikel Pilihan" (Card Tipe 4)
   // ===========================================================================
-  Widget _buildFeaturedArticlesSection() {
-    final list = _filteredArticles;
+  Widget _buildFeaturedArticlesSection(
+    List<ArticleItem> list,
+    AsyncValue<List<ArticleItem>> articlesAsync,
+  ) {
+    if (articlesAsync.isLoading) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Artikel Pilihan',
+            style: AppTypography.plusJakartaSans(
+              fontSize: 16.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.titleText,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < 2; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            Container(
+              height: 110,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F1),
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ],
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
