@@ -215,9 +215,9 @@ class HerbItem {
     }
 
     // 4. Parsing Image & ImageUrl khusus katalog & detail (/static/plants/{filename})
-    // Catatan: field `image` dari backend belum konsisten (semua tanaman masih
-    // "jahe.jpg"). Karena itu URL utama diturunkan dari class_id agar selalu
-    // mengarah ke file yang benar; variasi ekstensi ditangani FallbackNetworkImage.
+    // Backend sudah mengirim `image`/`image_url` sesuai class_id. Jika URL eksplisit
+    // tidak ada, URL diturunkan dari class_id sebagai fallback; variasi ekstensi
+    // ditangani FallbackNetworkImage.
     final rawImage =
         (json['image'] ?? json['image_url'] ?? json['imageUrl'])
             ?.toString()
