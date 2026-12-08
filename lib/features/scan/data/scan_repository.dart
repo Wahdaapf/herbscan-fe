@@ -4,6 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_client.dart';
 import '../../katalog/models/herb_item.dart';
 
+/// Jenis kegagalan pemindaian agar UI bisa menampilkan pesan yang tepat.
+enum ScanErrorKind { rateLimit, timeout, offline, server, invalid, unknown }
+
+/// Exception dengan pesan ramah pengguna untuk alur klasifikasi daun.
+class ScanException implements Exception {
+  final String message;
+  final ScanErrorKind kind;
+
+  const ScanException(this.message, [this.kind = ScanErrorKind.unknown]);
+
+  @override
+  String toString() => message;
+}
+
 /// Model hasil pemindaian dan klasifikasi dari endpoint POST /api/classify
 class ScanClassificationResult {
   final String classId;
@@ -20,6 +34,9 @@ class ScanClassificationResult {
   final int confidencePercent;
   final String confidenceLevel;
   final bool isHerbal;
+  final bool isRealModel;
+  final String? note;
+  final String? rejectReason;
   final String? scanId;
   final HerbItem herbItem;
 
@@ -38,6 +55,9 @@ class ScanClassificationResult {
     required this.confidencePercent,
     required this.confidenceLevel,
     required this.isHerbal,
+    this.isRealModel = false,
+    this.note,
+    this.rejectReason,
     this.scanId,
     required this.herbItem,
   });
@@ -69,6 +89,10 @@ class ScanClassificationResult {
 
     final confLevel = json['confidence_level']?.toString() ?? 'high';
     final scanId = json['scan_id']?.toString();
+    final rawIsRealModel = json['is_real_model'];
+    final isRealModel = rawIsRealModel is bool
+        ? rawIsRealModel
+        : rawIsRealModel?.toString().toLowerCase() == 'true';
 
     return ScanClassificationResult(
       classId: herbItem.classId,
@@ -85,6 +109,9 @@ class ScanClassificationResult {
       confidencePercent: confPercent,
       confidenceLevel: confLevel,
       isHerbal: herbItem.isHerbal,
+      isRealModel: isRealModel,
+      note: json['note']?.toString(),
+      rejectReason: json['reject_reason']?.toString(),
       scanId: scanId,
       herbItem: herbItem,
     );
@@ -124,7 +151,10 @@ class ScanRepository {
           filename: actualFileName,
         );
       } else {
-        throw Exception('Data gambar tidak valid atau tidak ditemukan.');
+        throw const ScanException(
+          'Data gambar tidak valid atau tidak ditemukan.',
+          ScanErrorKind.invalid,
+        );
       }
 
       final formData = FormData.fromMap({
@@ -145,19 +175,95 @@ class ScanRepository {
           response.data as Map<String, dynamic>,
         );
       } else {
-        throw Exception(
-          response.data?['error'] ?? 'Gagal mengklasifikasikan daun herbal.',
+        throw ScanException(
+          _serverMessage(response.data) ??
+              'Gagal mengklasifikasikan daun herbal.',
+          ScanErrorKind.server,
         );
       }
+    } on ScanException {
+      rethrow;
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data?['error'] ??
-            e.response?.data?['detail'] ??
-            e.message ??
-            'Koneksi server gagal saat klasifikasi daun.',
-      );
+      throw _mapDioError(e);
     } catch (e) {
-      throw Exception('Terjadi kesalahan: $e');
+      debugPrint('Scan error: $e');
+      throw const ScanException(
+        'Terjadi kesalahan saat memproses gambar. Coba lagi.',
+        ScanErrorKind.unknown,
+      );
+    }
+  }
+
+  /// Mengambil pesan error dari body respons backend.
+  String? _serverMessage(dynamic data) {
+    if (data is Map) {
+      final value = data['error'] ?? data['detail'] ?? data['message'];
+      if (value != null) return value.toString();
+    }
+    if (data is String && data.trim().isNotEmpty) return data.trim();
+    return null;
+  }
+
+  /// Menerjemahkan error Dio menjadi pesan yang bisa dipahami pengguna.
+  ScanException _mapDioError(DioException e) {
+    final serverMessage = _serverMessage(e.response?.data);
+    final status = e.response?.statusCode;
+
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
+        return const ScanException(
+          'Koneksi ke server terlalu lama. Periksa jaringan lalu coba lagi.',
+          ScanErrorKind.timeout,
+        );
+      case DioExceptionType.connectionError:
+        return const ScanException(
+          'Tidak dapat terhubung ke server. Pastikan koneksi internet dan backend aktif.',
+          ScanErrorKind.offline,
+        );
+      case DioExceptionType.badResponse:
+        if (status == 429) {
+          return const ScanException(
+            'Batas 10 pemindaian per menit tercapai. Tunggu sebentar lalu coba lagi.',
+            ScanErrorKind.rateLimit,
+          );
+        }
+        if (status == 413) {
+          return ScanException(
+            serverMessage ??
+                'Ukuran gambar terlalu besar. Maksimal 16 MB.',
+            ScanErrorKind.invalid,
+          );
+        }
+        if (status != null && status >= 500) {
+          return const ScanException(
+            'Server sedang bermasalah. Coba lagi beberapa saat lagi.',
+            ScanErrorKind.server,
+          );
+        }
+        return ScanException(
+          serverMessage ??
+              'Permintaan gagal diproses${status != null ? ' (kode $status)' : ''}.',
+          ScanErrorKind.server,
+        );
+      case DioExceptionType.badCertificate:
+        return const ScanException(
+          'Sertifikat server tidak valid. Hubungi pengelola server.',
+          ScanErrorKind.server,
+        );
+      case DioExceptionType.cancel:
+        return const ScanException(
+          'Pemindaian dibatalkan.',
+          ScanErrorKind.unknown,
+        );
+      case DioExceptionType.unknown:
+        return ScanException(
+          serverMessage ??
+              'Koneksi ke server gagal. Periksa jaringan lalu coba lagi.',
+          ScanErrorKind.unknown,
+        );
     }
   }
 }

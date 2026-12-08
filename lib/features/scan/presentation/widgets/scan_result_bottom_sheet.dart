@@ -15,6 +15,8 @@ class ScanResultBottomSheet extends StatelessWidget {
   final Uint8List? capturedImageBytes;
   final String? classId;
   final HerbItem? herbItem;
+  final bool isRealModel;
+  final String? note;
 
   const ScanResultBottomSheet({
     super.key,
@@ -25,6 +27,8 @@ class ScanResultBottomSheet extends StatelessWidget {
     this.capturedImageBytes,
     this.classId,
     this.herbItem,
+    this.isRealModel = true,
+    this.note,
   });
 
   static Future<void> show(
@@ -36,6 +40,8 @@ class ScanResultBottomSheet extends StatelessWidget {
     Uint8List? capturedImageBytes,
     String? classId,
     HerbItem? herbItem,
+    bool isRealModel = true,
+    String? note,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -49,6 +55,8 @@ class ScanResultBottomSheet extends StatelessWidget {
         capturedImageBytes: capturedImageBytes,
         classId: classId,
         herbItem: herbItem,
+        isRealModel: isRealModel,
+        note: note,
       ),
     );
   }
@@ -77,6 +85,53 @@ class ScanResultBottomSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+
+          // Peringatan saat backend masih memakai mock classifier.
+          if (!isRealModel)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.science_outlined,
+                    size: 18,
+                    color: Color(0xFFB45309),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Hasil sementara — model AI belum aktif',
+                          style: AppTypography.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF92400E),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Hasil ini berasal dari data contoh dan belum dapat dijadikan acuan.',
+                          style: AppTypography.plusJakartaSans(
+                            fontSize: 11.5,
+                            color: const Color(0xFF92400E),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
           // 1. Tampilan Foto Asli Hasil Scan dari Kamera
           if (capturedImageBytes != null)

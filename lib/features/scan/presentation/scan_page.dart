@@ -9,6 +9,7 @@ import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
 import 'package:herbscan/features/katalog/providers/katalog_provider.dart';
 import 'package:image_picker/image_picker.dart';
+import '../data/scan_repository.dart';
 import '../providers/scan_provider.dart';
 import 'widgets/scan_bottom_controls.dart';
 import 'widgets/scan_camera_preview.dart';
@@ -286,13 +287,22 @@ class _ScanPageState extends ConsumerState<ScanPage>
         capturedImageBytes: bytes,
         classId: result.classId,
         herbItem: result.herbItem,
+        isRealModel: result.isRealModel,
+        note: result.note,
       );
     } catch (e) {
       if (mounted) {
+        final message = e is ScanException
+            ? e.message
+            : 'Gagal mengklasifikasikan gambar. Periksa koneksi lalu coba lagi.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal mengklasifikasikan gambar: $e'),
+            content: Text(message),
             behavior: SnackBarBehavior.floating,
+            duration: e is ScanException &&
+                    e.kind == ScanErrorKind.rateLimit
+                ? const Duration(seconds: 5)
+                : const Duration(seconds: 4),
           ),
         );
       }
@@ -376,13 +386,22 @@ class _ScanPageState extends ConsumerState<ScanPage>
         capturedImageBytes: capturedBytes ?? _lastCapturedImageBytes,
         classId: result.classId,
         herbItem: result.herbItem,
+        isRealModel: result.isRealModel,
+        note: result.note,
       );
     } catch (e) {
       if (mounted) {
+        final message = e is ScanException
+            ? e.message
+            : 'Gagal mendeteksi daun. Periksa koneksi lalu coba lagi.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal mendeteksi daun: $e'),
+            content: Text(message),
             behavior: SnackBarBehavior.floating,
+            duration: e is ScanException &&
+                    e.kind == ScanErrorKind.rateLimit
+                ? const Duration(seconds: 5)
+                : const Duration(seconds: 4),
           ),
         );
       }
