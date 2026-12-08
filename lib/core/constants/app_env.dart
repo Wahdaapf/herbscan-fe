@@ -22,6 +22,8 @@ class AppEnv {
   // Endpoints API
   static String get plants => '$baseUrl/api/plants';
   static String plantDetail(String classId) => '$baseUrl/api/plants/$classId';
+  static String popularPlants(int limit) =>
+      '$baseUrl/api/plants/popular?limit=$limit';
   static String get classify => '$baseUrl/api/classify';
 
   /// Helper untuk URL gambar statis tanaman katalog & detail (/static/plants/{filename})

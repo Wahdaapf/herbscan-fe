@@ -131,6 +131,10 @@ class HerbItem {
   final bool isBookmarked;
   final bool isHerbal;
 
+  /// Jumlah pemindaian tanaman ini (diisi backend pada endpoint
+  /// `GET /api/plants/popular`). Bernilai 0 untuk data katalog biasa.
+  final int scanCount;
+
   const HerbItem({
     required this.id,
     required this.name,
@@ -147,6 +151,7 @@ class HerbItem {
     this.categories = const ['Semua'],
     this.isBookmarked = false,
     this.isHerbal = true,
+    this.scanCount = 0,
   });
 
   String get classId => id;
@@ -308,6 +313,7 @@ class HerbItem {
       categories: categories.toList(),
       isBookmarked: json['isBookmarked'] as bool? ?? false,
       isHerbal: isHerbal,
+      scanCount: (json['scan_count'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -329,6 +335,7 @@ class HerbItem {
       'categories': categories,
       'isBookmarked': isBookmarked,
       'is_herbal': isHerbal,
+      'scan_count': scanCount,
     };
   }
 
@@ -348,6 +355,7 @@ class HerbItem {
     List<String>? categories,
     bool? isBookmarked,
     bool? isHerbal,
+    int? scanCount,
   }) {
     return HerbItem(
       id: id ?? this.id,
@@ -365,6 +373,7 @@ class HerbItem {
       categories: categories ?? this.categories,
       isBookmarked: isBookmarked ?? this.isBookmarked,
       isHerbal: isHerbal ?? this.isHerbal,
+      scanCount: scanCount ?? this.scanCount,
     );
   }
 }

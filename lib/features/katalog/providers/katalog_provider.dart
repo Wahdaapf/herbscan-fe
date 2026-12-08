@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/katalog_repository.dart';
 import '../models/herb_item.dart';
@@ -121,3 +122,19 @@ class KatalogNotifier extends Notifier<KatalogState> {
 /// Provider utama untuk halaman katalog
 final katalogProvider =
     NotifierProvider<KatalogNotifier, KatalogState>(KatalogNotifier.new);
+
+/// Provider tanaman populer untuk beranda.
+///
+/// Mengambil data dari `GET /api/plants/popular` (sudah diurutkan berdasarkan
+/// jumlah scan). Bila endpoint gagal atau belum berisi data, otomatis jatuh
+/// kembali ke katalog biasa supaya beranda tetap tampil.
+final popularPlantsProvider = FutureProvider<List<HerbItem>>((ref) async {
+  final repo = ref.watch(katalogRepositoryProvider);
+  try {
+    final items = await repo.getPopularPlants(limit: 10);
+    if (items.isNotEmpty) return items;
+  } catch (e) {
+    debugPrint('Gagal memuat tanaman populer, memakai katalog: $e');
+  }
+  return repo.getPlants();
+});

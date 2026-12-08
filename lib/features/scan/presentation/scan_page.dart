@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:herbscan/core/storage/local_storage.dart';
 import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
+import 'package:herbscan/features/katalog/providers/katalog_provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../providers/scan_provider.dart';
 import 'widgets/scan_bottom_controls.dart';
@@ -272,6 +273,9 @@ class _ScanPageState extends ConsumerState<ScanPage>
         benefits: result.benefitNames,
       );
       await ref.read(historyProvider.notifier).addHistoryItem(historyItem);
+      // Segarkan daftar "Daun Herbal Popular" di beranda agar urutannya
+      // mengikuti hasil scan terbaru.
+      ref.invalidate(popularPlantsProvider);
 
       if (!mounted) return;
       ScanResultBottomSheet.show(
@@ -359,6 +363,9 @@ class _ScanPageState extends ConsumerState<ScanPage>
         benefits: result.benefitNames,
       );
       await ref.read(historyProvider.notifier).addHistoryItem(historyItem);
+      // Segarkan daftar "Daun Herbal Popular" di beranda agar urutannya
+      // mengikuti hasil scan terbaru.
+      ref.invalidate(popularPlantsProvider);
 
       if (!mounted) return;
       ScanResultBottomSheet.show(

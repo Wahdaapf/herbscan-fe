@@ -658,7 +658,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   // 4. Daun Herbal Popular
   // ===========================================================================
   Widget _buildPopularHerbsSection() {
-    final plantsAsync = ref.watch(katalogProvider).plants;
+    // Data diambil dari GET /api/plants/popular (diurutkan berdasarkan scan),
+    // dengan fallback katalog bila endpoint belum tersedia/kosong.
+    final plantsAsync = ref.watch(popularPlantsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -670,7 +672,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         ),
         const SizedBox(height: 2),
         Text(
-          'Paling sering dicari pekan ini',
+          'Paling sering dipindai pengguna',
           style: AppTypography.bodySmall.copyWith(
             color: AppColors.mutedText,
           ),
@@ -775,8 +777,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             ),
             const SizedBox(height: 8),
             TextButton(
-              onPressed: () =>
-                  ref.read(katalogProvider.notifier).loadPlants(),
+              onPressed: () => ref.invalidate(popularPlantsProvider),
               child: const Text('Coba lagi'),
             ),
           ],
@@ -833,7 +834,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       title: herb.name,
       subtitle: herb.latinName,
       imageUrl: herb.imageUrl,
-      tags: herb.tags,
+      tags: [
+        if (herb.scanCount > 0) '${herb.scanCount} dipindai',
+        ...herb.tags,
+      ],
       isBookmarked:
           ref.watch(bookmarkProvider).isHerbBookmarked(herb.id),
       onBookmarkTap: () => _toggleHerbBookmark(herb),
