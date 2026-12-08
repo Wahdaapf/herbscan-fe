@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/identity/device_id.dart';
 import '../data/scan_repository.dart';
 
 class ScanState {
@@ -38,7 +39,7 @@ class ScanNotifier extends Notifier<ScanState> {
     String? filePath,
     Uint8List? imageBytes,
     String? fileName,
-    String? userId,
+    String? deviceId,
   }) async {
     state = state.copyWith(
       isScanning: true,
@@ -48,11 +49,15 @@ class ScanNotifier extends Notifier<ScanState> {
 
     try {
       final repo = ref.read(scanRepositoryProvider);
+      // Setiap scan wajib membawa identitas perangkat agar riwayat di server
+      // bisa difilter dan dihapus per perangkat.
+      final effectiveDeviceId =
+          deviceId ?? await DeviceIdentity.getOrCreate();
       final result = await repo.classifyLeaf(
         filePath: filePath,
         imageBytes: imageBytes,
         fileName: fileName,
-        userId: userId,
+        deviceId: effectiveDeviceId,
       );
 
       state = state.copyWith(

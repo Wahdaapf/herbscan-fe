@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,7 +103,7 @@ class ScanRepository {
     String? filePath,
     Uint8List? imageBytes,
     String? fileName,
-    String? userId,
+    String? deviceId,
   }) async {
     try {
       final actualFileName = fileName ??
@@ -130,7 +129,7 @@ class ScanRepository {
 
       final formData = FormData.fromMap({
         'image': multipartFile,
-        if (userId != null && userId.isNotEmpty) 'user_id': userId,
+        if (deviceId != null && deviceId.isNotEmpty) 'device_id': deviceId,
       });
 
       final response = await _dio.post(
