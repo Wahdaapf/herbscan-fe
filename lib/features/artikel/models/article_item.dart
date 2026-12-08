@@ -64,7 +64,9 @@ class ArticleItem {
       imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString() ?? '',
       timeAgo: json['timeAgo']?.toString() ?? json['time_ago']?.toString() ?? '8 Menit Lalu',
       isBookmarked: json['isBookmarked'] as bool? ?? false,
-      isFeatured: json['isFeatured'] as bool? ?? false,
+      isFeatured: json['isFeatured'] as bool? ??
+          json['is_featured'] as bool? ??
+          false,
       content: json['content']?.toString(),
     );
   }
