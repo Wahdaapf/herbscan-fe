@@ -764,12 +764,27 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       data: (items) => items.where((h) => h.isHerbal).toList(),
       orElse: () => <HerbItem>[],
     );
-    final popular = allHerbs
-        .where((h) =>
-            _selectedCategory == 'Semua' ||
-            h.categories.contains(_selectedCategory))
-        .take(2)
-        .toList();
+    bool matchesCategory(HerbItem herb) =>
+        _selectedCategory == 'Semua' ||
+        herb.categories.contains(_selectedCategory);
+
+    final popular = allHerbs.where(matchesCategory).take(2).toList();
+
+    // Fallback katalog: daftar populer bisa terbatas, jadi kategori tertentu
+    // (mis. "Hipertensi") bisa kosong walau katalog menyimpan datanya.
+    // Ambil dari katalog agar filter kategori tidak menampilkan state kosong.
+    if (popular.isEmpty) {
+      final catalogItems = ref.watch(katalogProvider).plants.maybeWhen(
+            data: (items) => items.where((h) => h.isHerbal).toList(),
+            orElse: () => <HerbItem>[],
+          );
+      final seenIds = allHerbs.map((h) => h.id).toSet();
+      popular.addAll(
+        catalogItems
+            .where((h) => matchesCategory(h) && !seenIds.contains(h.id))
+            .take(2),
+      );
+    }
 
     if (popular.isEmpty) {
       return Container(
