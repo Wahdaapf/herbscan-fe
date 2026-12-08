@@ -30,6 +30,7 @@ class HistoryNotifier extends Notifier<List<HistoryItem>> {
     if (_isLoaded) return;
     try {
       final jsonStr = await LocalStorage.getString(_storageKey);
+      if (!ref.mounted) return;
       if (jsonStr != null && jsonStr.isNotEmpty) {
         final List decoded = jsonDecode(jsonStr);
         final list = decoded
@@ -45,6 +46,7 @@ class HistoryNotifier extends Notifier<List<HistoryItem>> {
     }
 
     // Jangan menahan tampilan: sinkronisasi server berjalan di latar belakang.
+    if (!ref.mounted) return;
     unawaited(syncFromServer());
   }
 
@@ -56,11 +58,14 @@ class HistoryNotifier extends Notifier<List<HistoryItem>> {
     try {
       final repo = ref.read(scanHistoryRepositoryProvider);
       final deviceId = await DeviceIdentity.getOrCreate();
+      if (!ref.mounted) return;
       final serverItems = await repo.fetchScans(deviceId: deviceId);
+      if (!ref.mounted) return;
       if (serverItems.isEmpty) return;
 
       final deletedIds = await _loadDeletedIds();
       final clearedAt = await _loadClearedAt();
+      if (!ref.mounted) return;
 
       final merged = <String, HistoryItem>{
         for (final item in state) item.id: item,
