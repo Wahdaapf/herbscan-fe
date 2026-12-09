@@ -36,6 +36,31 @@ void main() {
       expect(fromJson.date, '26 / 10 / 2026');
       expect(fromJson.benefits, ['Antioksidan', 'Imunitas']);
     });
+
+    test('fromScanJson membaca khasiat dan deskripsi dari API', () {
+      final item = HistoryItem.fromScanJson({
+        'id': 'scan_server_1',
+        'plant_name': 'Jahe',
+        'latin_name': 'Zingiber officinale',
+        'confidence_percent': 87.5,
+        'created_at': '2026-12-09T10:00:00Z',
+        'image_url': 'http://127.0.0.1:8000/uploads/jahe.jpg',
+        'benefits': [
+          'Meredakan mual dan masuk angin',
+          {'name': 'Menghangatkan tubuh'},
+        ],
+        'description': 'Jahe adalah tanaman rimpang yang populer.',
+      });
+
+      expect(item.id, 'scan_server_1');
+      expect(item.plantName, 'Jahe');
+      expect(item.accuracy, '88%');
+      expect(item.benefits, [
+        'Meredakan mual dan masuk angin',
+        'Menghangatkan tubuh',
+      ]);
+      expect(item.description, 'Jahe adalah tanaman rimpang yang populer.');
+    });
   });
 
   group('HistoryNotifier State Tests', () {
