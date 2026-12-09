@@ -480,6 +480,7 @@ class _ScanPageState extends ConsumerState<ScanPage>
               child: ScanBottomControls(
                 isScanning: scanState.isScanning,
                 flipAngle: _flipAngle,
+                lastCapturedImageBytes: _lastCapturedImageBytes,
                 onPickGallery: _pickFromGallery,
                 onPerformScan: _performScan,
                 onFlipCamera: _flipCamera,

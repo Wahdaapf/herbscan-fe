@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../../../shared/components/colors/app_colors.dart';
 import '../../../../shared/components/icons/app_scan_icon.dart';
@@ -7,6 +8,7 @@ import '../../../../shared/components/icons/app_scan_icon.dart';
 class ScanBottomControls extends StatelessWidget {
   final bool isScanning;
   final double flipAngle;
+  final Uint8List? lastCapturedImageBytes;
   final VoidCallback onPickGallery;
   final VoidCallback onPerformScan;
   final VoidCallback onFlipCamera;
@@ -15,6 +17,7 @@ class ScanBottomControls extends StatelessWidget {
     super.key,
     required this.isScanning,
     required this.flipAngle,
+    required this.lastCapturedImageBytes,
     required this.onPickGallery,
     required this.onPerformScan,
     required this.onFlipCamera,
@@ -40,7 +43,7 @@ class ScanBottomControls extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            // Tombol Galeri
+            // Tombol Galeri (Menampilkan thumbnail foto terakhir jika sudah memotret)
             GestureDetector(
               onTap: onPickGallery,
               child: Container(
@@ -58,12 +61,16 @@ class ScanBottomControls extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.photo_library_outlined,
-                    color: AppColors.mainGreen,
-                    size: 24,
-                  ),
+                child: ClipOval(
+                  child: lastCapturedImageBytes != null
+                      ? Image.memory(lastCapturedImageBytes!, fit: BoxFit.cover)
+                      : const Center(
+                          child: Icon(
+                            Icons.photo_library_outlined,
+                            color: AppColors.mainGreen,
+                            size: 24,
+                          ),
+                        ),
                 ),
               ),
             ),
