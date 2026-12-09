@@ -10,6 +10,8 @@ class ArticleItem {
   final bool isBookmarked;
   final bool isFeatured;
   final String? content;
+  final String sourceUrl;
+  final String sourceName;
 
   const ArticleItem({
     required this.id,
@@ -23,6 +25,8 @@ class ArticleItem {
     this.isBookmarked = false,
     this.isFeatured = false,
     this.content,
+    this.sourceUrl = '',
+    this.sourceName = '',
   });
 
   ArticleItem copyWith({
@@ -37,6 +41,8 @@ class ArticleItem {
     bool? isBookmarked,
     bool? isFeatured,
     String? content,
+    String? sourceUrl,
+    String? sourceName,
   }) {
     return ArticleItem(
       id: id ?? this.id,
@@ -50,6 +56,8 @@ class ArticleItem {
       isBookmarked: isBookmarked ?? this.isBookmarked,
       isFeatured: isFeatured ?? this.isFeatured,
       content: content ?? this.content,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      sourceName: sourceName ?? this.sourceName,
     );
   }
 
@@ -59,15 +67,30 @@ class ArticleItem {
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       category: json['category']?.toString() ?? '',
-      authorName: json['authorName']?.toString() ?? json['author_name']?.toString() ?? '',
-      authorInitials: json['authorInitials']?.toString() ?? json['author_initials']?.toString() ?? 'DH',
-      imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString() ?? '',
-      timeAgo: json['timeAgo']?.toString() ?? json['time_ago']?.toString() ?? '8 Menit Lalu',
+      authorName:
+          json['authorName']?.toString() ??
+          json['author_name']?.toString() ??
+          '',
+      authorInitials:
+          json['authorInitials']?.toString() ??
+          json['author_initials']?.toString() ??
+          'DH',
+      imageUrl:
+          json['imageUrl']?.toString() ?? json['image_url']?.toString() ?? '',
+      timeAgo:
+          json['timeAgo']?.toString() ??
+          json['time_ago']?.toString() ??
+          '8 Menit Lalu',
       isBookmarked: json['isBookmarked'] as bool? ?? false,
-      isFeatured: json['isFeatured'] as bool? ??
-          json['is_featured'] as bool? ??
-          false,
+      isFeatured:
+          json['isFeatured'] as bool? ?? json['is_featured'] as bool? ?? false,
       content: json['content']?.toString(),
+      sourceUrl:
+          json['sourceUrl']?.toString() ?? json['source_url']?.toString() ?? '',
+      sourceName:
+          json['sourceName']?.toString() ??
+          json['source_name']?.toString() ??
+          '',
     );
   }
 
@@ -84,6 +107,8 @@ class ArticleItem {
       'isBookmarked': isBookmarked,
       'isFeatured': isFeatured,
       if (content != null) 'content': content,
+      if (sourceUrl.isNotEmpty) 'sourceUrl': sourceUrl,
+      if (sourceName.isNotEmpty) 'sourceName': sourceName,
     };
   }
 }

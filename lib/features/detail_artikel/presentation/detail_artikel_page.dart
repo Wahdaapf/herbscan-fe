@@ -10,6 +10,7 @@ import 'widgets/detail_artikel_bottom_bar.dart';
 import 'widgets/detail_artikel_content.dart';
 import 'widgets/detail_artikel_header.dart';
 import 'widgets/detail_artikel_image.dart';
+import 'widgets/detail_artikel_source_link.dart';
 
 /// Halaman Detail Artikel
 /// Memuat detail artikel dengan judul artikel, gambar, dan isi artikel yang
@@ -164,8 +165,9 @@ class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
           ],
         ),
       ),
-      bottomNavigationBar:
-          widget.showBottomBar ? const DetailArtikelBottomBar() : null,
+      bottomNavigationBar: widget.showBottomBar
+          ? const DetailArtikelBottomBar()
+          : null,
     );
   }
 
@@ -180,8 +182,8 @@ class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
     // Bersihkan judul jika ada newline berlebih
     final cleanTitle = _article.title.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-    final articleContent = (_article.content != null &&
-            _article.content!.trim().isNotEmpty)
+    final articleContent =
+        (_article.content != null && _article.content!.trim().isNotEmpty)
         ? _article.content!
         : _article.description;
 
@@ -236,6 +238,14 @@ class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
                     // Isi Artikel yang memproses Special Text
                     DetailArtikelContent(content: articleContent),
 
+                    if (_article.sourceUrl.trim().isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      DetailArtikelSourceLink(
+                        url: _article.sourceUrl,
+                        sourceName: _article.sourceName,
+                      ),
+                    ],
+
                     // Ruang scroll agar baris teks terbawah tidak tertutup floating AppBottomBar
                     const SizedBox(height: 120),
                   ],
@@ -246,8 +256,9 @@ class _DetailArtikelPageState extends ConsumerState<DetailArtikelPage> {
         ),
 
         // Floating Navbar HerbScan dengan background gradient
-        bottomNavigationBar:
-            widget.showBottomBar ? const DetailArtikelBottomBar() : null,
+        bottomNavigationBar: widget.showBottomBar
+            ? const DetailArtikelBottomBar()
+            : null,
       ),
     );
   }
