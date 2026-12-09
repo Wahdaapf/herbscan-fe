@@ -70,5 +70,16 @@
 	<string>Aplikasi HerbScan membutuhkan akses kamera untuk memindai daun herbal.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Aplikasi HerbScan membutuhkan akses galeri untuk memilih foto daun herbal.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Aplikasi HerbScan membutuhkan akses jaringan lokal untuk terhubung ke server pengembangan.</string>
+	<!-- Mode development: backend lokal masih memakai HTTP.
+	     Hapus atau ketatkan konfigurasi ATS ini sebelum rilis ke App Store. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 </dict>
 </plist>
