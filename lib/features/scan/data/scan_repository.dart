@@ -82,7 +82,9 @@ class ScanClassificationResult {
     if (json['confidence_percent'] is int) {
       confPercent = json['confidence_percent'] as int;
     } else if (json['confidence_percent'] != null) {
-      confPercent = int.tryParse(json['confidence_percent'].toString()) ?? (conf * 100).round();
+      confPercent =
+          int.tryParse(json['confidence_percent'].toString()) ??
+          (conf * 100).round();
     } else {
       confPercent = (conf * 100).round();
     }
@@ -124,6 +126,37 @@ class ScanRepository {
 
   ScanRepository(this._dio);
 
+  /// Pastikan nama file selalu punya ekstensi yang dikenali backend.
+  /// image_picker di iOS kadang mengembalikan `name` kosong untuk foto galeri.
+  String _resolveFileName(String? fileName, String? filePath) {
+    final raw = (fileName ?? '').trim().isNotEmpty
+        ? fileName!.trim()
+        : (filePath ?? '').split(RegExp(r'[\\/]')).last.trim();
+
+    if (raw.isNotEmpty) {
+      final baseName = raw.split(RegExp(r'[\\/]')).last.trim();
+      final safeName = baseName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      if (safeName.isNotEmpty && safeName != '.') {
+        final hasExtension = safeName.contains('.') && !safeName.endsWith('.');
+        return hasExtension ? safeName : '$safeName.jpg';
+      }
+    }
+
+    return 'leaf_${DateTime.now().millisecondsSinceEpoch}.jpg';
+  }
+
+  DioMediaType _mediaTypeFor(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'png':
+        return DioMediaType('image', 'png');
+      case 'webp':
+        return DioMediaType('image', 'webp');
+      default:
+        return DioMediaType('image', 'jpeg');
+    }
+  }
+
   /// Mengirim gambar ke backend POST /api/classify via FormData multipart.
   /// Mendukung baik platform Mobile/Desktop (path) maupun Web / in-memory bytes.
   Future<ScanClassificationResult> classifyLeaf({
@@ -133,8 +166,8 @@ class ScanRepository {
     String? deviceId,
   }) async {
     try {
-      final actualFileName = fileName ??
-          (filePath != null ? filePath.split(RegExp(r'[\\/]')).last : 'leaf.jpg');
+      final actualFileName = _resolveFileName(fileName, filePath);
+      final actualMediaType = _mediaTypeFor(actualFileName);
 
       final MultipartFile multipartFile;
 
@@ -143,12 +176,14 @@ class ScanRepository {
         multipartFile = MultipartFile.fromBytes(
           imageBytes,
           filename: actualFileName,
+          contentType: actualMediaType,
         );
       } else if (!kIsWeb && filePath != null && filePath.isNotEmpty) {
         // Mobile / Desktop native file
         multipartFile = await MultipartFile.fromFile(
           filePath,
           filename: actualFileName,
+          contentType: actualMediaType,
         );
       } else {
         throw const ScanException(
@@ -165,9 +200,7 @@ class ScanRepository {
       final response = await _dio.post(
         '/api/classify',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
       if (response.statusCode == 200 && response.data is Map<String, dynamic>) {
@@ -232,8 +265,7 @@ class ScanRepository {
         }
         if (status == 413) {
           return ScanException(
-            serverMessage ??
-                'Ukuran gambar terlalu besar. Maksimal 16 MB.',
+            serverMessage ?? 'Ukuran gambar terlalu besar. Maksimal 16 MB.',
             ScanErrorKind.invalid,
           );
         }

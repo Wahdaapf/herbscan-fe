@@ -99,7 +99,8 @@ class _ScanPageState extends ConsumerState<ScanPage>
         if (mounted) {
           setState(() {
             _isCameraError = true;
-            _cameraErrorMessage = 'Tidak ada sensor kamera yang terdeteksi di perangkat ini.';
+            _cameraErrorMessage =
+                'Tidak ada sensor kamera yang terdeteksi di perangkat ini.';
           });
         }
         return;
@@ -119,7 +120,8 @@ class _ScanPageState extends ConsumerState<ScanPage>
       if (mounted) {
         setState(() {
           _isCameraError = true;
-          _cameraErrorMessage = 'Izin kamera belum diberikan atau sensor tidak dapat diakses ($e).';
+          _cameraErrorMessage =
+              'Izin kamera belum diberikan atau sensor tidak dapat diakses ($e).';
         });
       }
     }
@@ -250,7 +252,9 @@ class _ScanPageState extends ConsumerState<ScanPage>
       });
 
       // Panggil API POST /api/classify via scanProvider menggunakan imageBytes (aman untuk Web dan Mobile)
-      final result = await ref.read(scanProvider.notifier).classifyImage(
+      final result = await ref
+          .read(scanProvider.notifier)
+          .classifyImage(
             filePath: imagePath,
             imageBytes: bytes,
             fileName: pickedFile.name,
@@ -299,8 +303,7 @@ class _ScanPageState extends ConsumerState<ScanPage>
           SnackBar(
             content: Text(message),
             behavior: SnackBarBehavior.floating,
-            duration: e is ScanException &&
-                    e.kind == ScanErrorKind.rateLimit
+            duration: e is ScanException && e.kind == ScanErrorKind.rateLimit
                 ? const Duration(seconds: 5)
                 : const Duration(seconds: 4),
           ),
@@ -349,7 +352,9 @@ class _ScanPageState extends ConsumerState<ScanPage>
 
     try {
       // Panggil backend API klasifikasi POST /api/classify dengan bytes (cross-platform)
-      final result = await ref.read(scanProvider.notifier).classifyImage(
+      final result = await ref
+          .read(scanProvider.notifier)
+          .classifyImage(
             filePath: capturedPath,
             imageBytes: capturedBytes,
             fileName: capturedName,
@@ -398,8 +403,7 @@ class _ScanPageState extends ConsumerState<ScanPage>
           SnackBar(
             content: Text(message),
             behavior: SnackBarBehavior.floating,
-            duration: e is ScanException &&
-                    e.kind == ScanErrorKind.rateLimit
+            duration: e is ScanException && e.kind == ScanErrorKind.rateLimit
                 ? const Duration(seconds: 5)
                 : const Duration(seconds: 4),
           ),
@@ -476,7 +480,6 @@ class _ScanPageState extends ConsumerState<ScanPage>
               child: ScanBottomControls(
                 isScanning: scanState.isScanning,
                 flipAngle: _flipAngle,
-                lastCapturedImageBytes: _lastCapturedImageBytes,
                 onPickGallery: _pickFromGallery,
                 onPerformScan: _performScan,
                 onFlipCamera: _flipCamera,

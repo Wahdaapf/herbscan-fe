@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../../../shared/components/colors/app_colors.dart';
 import '../../../../shared/components/icons/app_scan_icon.dart';
@@ -8,7 +7,6 @@ import '../../../../shared/components/icons/app_scan_icon.dart';
 class ScanBottomControls extends StatelessWidget {
   final bool isScanning;
   final double flipAngle;
-  final Uint8List? lastCapturedImageBytes;
   final VoidCallback onPickGallery;
   final VoidCallback onPerformScan;
   final VoidCallback onFlipCamera;
@@ -17,7 +15,6 @@ class ScanBottomControls extends StatelessWidget {
     super.key,
     required this.isScanning,
     required this.flipAngle,
-    required this.lastCapturedImageBytes,
     required this.onPickGallery,
     required this.onPerformScan,
     required this.onFlipCamera,
@@ -43,7 +40,7 @@ class ScanBottomControls extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            // Tombol Galeri (Menampilkan thumbnail foto terakhir jika sudah memotret)
+            // Tombol Galeri
             GestureDetector(
               onTap: onPickGallery,
               child: Container(
@@ -61,19 +58,12 @@ class ScanBottomControls extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: ClipOval(
-                  child: lastCapturedImageBytes != null
-                      ? Image.memory(
-                          lastCapturedImageBytes!,
-                          fit: BoxFit.cover,
-                        )
-                      : const Center(
-                          child: Icon(
-                            Icons.photo_library_outlined,
-                            color: AppColors.mainGreen,
-                            size: 24,
-                          ),
-                        ),
+                child: const Center(
+                  child: Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.mainGreen,
+                    size: 24,
+                  ),
                 ),
               ),
             ),
@@ -96,7 +86,9 @@ class ScanBottomControls extends StatelessWidget {
                   duration: const Duration(milliseconds: 150),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isScanning ? AppColors.midGreen : AppColors.mainGreen,
+                    color: isScanning
+                        ? AppColors.midGreen
+                        : AppColors.mainGreen,
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.mainGreen.withValues(alpha: 0.35),
@@ -112,13 +104,12 @@ class ScanBottomControls extends StatelessWidget {
                             height: 26,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           )
-                        : const AppScanIcon(
-                            size: 28,
-                            color: Colors.white,
-                          ),
+                        : const AppScanIcon(size: 28, color: Colors.white),
                   ),
                 ),
               ),
@@ -161,4 +152,3 @@ class ScanBottomControls extends StatelessWidget {
     );
   }
 }
-
