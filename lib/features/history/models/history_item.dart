@@ -60,6 +60,17 @@ class HistoryItem {
     final month = timestamp.month.toString().padLeft(2, '0');
     final year = timestamp.year.toString();
 
+    final benefits = <String>[];
+    final rawBenefits = json['benefits'];
+    if (rawBenefits is List) {
+      for (final benefit in rawBenefits) {
+        final name = benefit is Map
+            ? benefit['name']?.toString().trim() ?? ''
+            : benefit.toString().trim();
+        if (name.isNotEmpty) benefits.add(name);
+      }
+    }
+
     return HistoryItem(
       id: json['id']?.toString() ?? '',
       plantName: json['plant_name']?.toString() ?? '',
@@ -68,7 +79,8 @@ class HistoryItem {
       date: '$day / $month / $year',
       timestamp: timestamp,
       imageUrl: json['image_url']?.toString(),
-      benefits: const [],
+      benefits: benefits,
+      description: json['description']?.toString(),
     );
   }
 
