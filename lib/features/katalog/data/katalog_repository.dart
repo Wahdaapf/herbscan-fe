@@ -44,6 +44,37 @@ class KatalogRepository {
     }
   }
 
+  /// Mengambil tanaman paling sering dipindai dari GET /api/plants/popular.
+  /// Respons sudah berisi `scan_count` dan diurutkan backend.
+  Future<List<HerbItem>> getPopularPlants({int limit = 10}) async {
+    try {
+      final response = await _dio.get(
+        '/api/plants/popular',
+        queryParameters: {'limit': limit},
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is Map<String, dynamic> && data['data'] is List) {
+          final List list = data['data'];
+          return list
+              .map((item) => HerbItem.fromJson(item as Map<String, dynamic>))
+              .where((plant) => plant.isHerbal)
+              .toList();
+        }
+      }
+      return [];
+    } on DioException catch (e) {
+      throw Exception(
+        e.response?.data?['detail'] ??
+            e.message ??
+            'Gagal mengambil data tanaman populer dari server.',
+      );
+    } catch (e) {
+      throw Exception('Terjadi kesalahan tidak terduga: $e');
+    }
+  }
+
   /// Mengambil detail spesifik tanaman dari GET /api/plants/{class_id}
   Future<HerbItem?> getPlantDetail(String classId) async {
     try {

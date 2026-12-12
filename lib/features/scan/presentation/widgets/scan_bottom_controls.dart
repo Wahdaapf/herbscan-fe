@@ -63,10 +63,7 @@ class ScanBottomControls extends StatelessWidget {
                 ),
                 child: ClipOval(
                   child: lastCapturedImageBytes != null
-                      ? Image.memory(
-                          lastCapturedImageBytes!,
-                          fit: BoxFit.cover,
-                        )
+                      ? Image.memory(lastCapturedImageBytes!, fit: BoxFit.cover)
                       : const Center(
                           child: Icon(
                             Icons.photo_library_outlined,
@@ -96,7 +93,9 @@ class ScanBottomControls extends StatelessWidget {
                   duration: const Duration(milliseconds: 150),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isScanning ? AppColors.midGreen : AppColors.mainGreen,
+                    color: isScanning
+                        ? AppColors.midGreen
+                        : AppColors.mainGreen,
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.mainGreen.withValues(alpha: 0.35),
@@ -112,13 +111,12 @@ class ScanBottomControls extends StatelessWidget {
                             height: 26,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           )
-                        : const AppScanIcon(
-                            size: 28,
-                            color: Colors.white,
-                          ),
+                        : const AppScanIcon(size: 28, color: Colors.white),
                   ),
                 ),
               ),
@@ -161,4 +159,3 @@ class ScanBottomControls extends StatelessWidget {
     );
   }
 }
-
