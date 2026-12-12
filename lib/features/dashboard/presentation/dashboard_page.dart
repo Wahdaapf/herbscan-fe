@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:herbscan/features/artikel/models/article_item.dart';
 import 'package:herbscan/features/artikel/providers/article_provider.dart';
 import 'package:herbscan/features/bookmark/providers/bookmark_provider.dart';
-import 'package:herbscan/features/dashboard/models/dashboard_data.dart';
-import 'package:herbscan/features/dashboard/providers/dashboard_provider.dart';
 import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
 import 'package:herbscan/features/katalog/models/herb_item.dart';
@@ -47,18 +45,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     ref.read(bookmarkProvider.notifier).toggleArticleBookmark(item);
   }
 
-  /// Muat ulang seluruh data beranda, termasuk sinkronisasi riwayat server.
-  Future<void> _refreshDashboard() async {
-    ref.invalidate(dashboardProvider);
-    ref.invalidate(popularPlantsProvider);
-    ref.invalidate(articlesProvider);
-    await ref.read(historyProvider.notifier).syncFromServer();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final dashboard = ref.watch(dashboardProvider).value;
-
     return Scaffold(
       backgroundColor: const Color(0xFFFBFBFB),
       extendBody: true,
@@ -73,45 +61,35 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           // ===================================================================
           child: SizedBox(
             width: MediaQuery.sizeOf(context).width * 0.90,
-            child: RefreshIndicator(
-              color: AppColors.mainGreen,
-              onRefresh: _refreshDashboard,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 16),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 16),
 
-                    // 1. Header (Logo & Tagline)
-                    _buildHeader(),
-                    const SizedBox(height: 20),
+                  // 1. Header (Logo & Tagline)
+                  _buildHeader(),
+                  const SizedBox(height: 20),
 
-                    // 2. Banner Scan Utama
-                    _buildScanBanner(),
-                    const SizedBox(height: 20),
+                  // 2. Banner Scan Utama
+                  _buildScanBanner(),
+                  const SizedBox(height: 24),
 
-                    // 3. Ringkasan aktivitas pengguna
-                    _buildStatsSection(dashboard),
-                    const SizedBox(height: 24),
+                  // 3. Riwayat Pindai Terakhir
+                  _buildRecentScansSection(),
+                  const SizedBox(height: 24),
 
-                    // 4. Riwayat Pindai Terakhir
-                    _buildRecentScansSection(dashboard),
-                    const SizedBox(height: 24),
+                  // 4. Daun Herbal Popular
+                  _buildPopularHerbsSection(),
+                  const SizedBox(height: 24),
 
-                    // 5. Daun Herbal Popular
-                    _buildPopularHerbsSection(dashboard),
-                    const SizedBox(height: 24),
+                  // 5. Artikel Pilihan
+                  _buildFeaturedArticlesSection(),
 
-                    // 6. Artikel Pilihan
-                    _buildFeaturedArticlesSection(dashboard),
-
-                    // Jarak bawah agar kartu terakhir saat di-scroll mentok tidak tertutup floating bottom bar
-                    const SizedBox(height: 120),
-                  ],
-                ),
+                  // Jarak bawah agar kartu terakhir saat di-scroll mentok tidak tertutup floating bottom bar
+                  const SizedBox(height: 120),
+                ],
               ),
             ),
           ),
@@ -357,155 +335,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 
   // ===========================================================================
-  // 3. Ringkasan Aktivitas
+  // 3. Riwayat Pindai Terakhir (Maksimal 2 item sesuai Visual Mockup Gambar 2)
   // ===========================================================================
-  Widget _buildStatsSection(DashboardData? dashboard) {
-    final history = ref.watch(historyProvider);
-    final bookmarks = ref.watch(bookmarkProvider);
-    final catalog = ref.watch(katalogProvider).plants.value;
-
-    final summary = dashboard?.summary;
-    final today = DateTime.now();
-    final localToday = history.where((item) {
-      final ts = item.timestamp.toLocal();
-      return ts.year == today.year &&
-          ts.month == today.month &&
-          ts.day == today.day;
-    }).length;
-
-    final stats = <_DashboardStat>[
-      _DashboardStat(
-        label: 'Total Pindai',
-        value: '${summary?.totalScans ?? history.length}',
-        icon: Icons.document_scanner_rounded,
-        color: AppColors.mainGreen,
-      ),
-      _DashboardStat(
-        label: 'Pindai Hari Ini',
-        value: '${summary?.scansToday ?? localToday}',
-        icon: Icons.today_rounded,
-        color: const Color(0xFF2F7FD8),
-      ),
-      _DashboardStat(
-        label: 'Tanaman Herbal',
-        value:
-            '${summary?.herbalPlantsTotal ?? catalog?.where((h) => h.isHerbal).length ?? 0}',
-        icon: Icons.eco_rounded,
-        color: const Color(0xFFD27A2F),
-      ),
-      _DashboardStat(
-        label: 'Disimpan',
-        value:
-            '${bookmarks.bookmarkedHerbs.length + bookmarks.bookmarkedArticles.length}',
-        icon: Icons.bookmark_rounded,
-        color: const Color(0xFF7A5AD8),
-      ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Ringkasan Aktivitas',
-              style: AppTypography.h3.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (dashboard != null)
-              Text(
-                'Diperbarui otomatis',
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.mutedText,
-                  fontSize: 11,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: [
-              for (var i = 0; i < stats.length; i++) ...[
-                if (i > 0) const SizedBox(width: 10),
-                _buildStatCard(stats[i]),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatCard(_DashboardStat stat) {
-    return Container(
-      width: 132,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE9EDE7)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.mainGreen.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: stat.color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(stat.icon, size: 19, color: stat.color),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            stat.value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.plusJakartaSans(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: AppColors.titleText,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            stat.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 11.5,
-              color: AppColors.mutedText,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ===========================================================================
-  // 4. Riwayat Pindai Terakhir (Maksimal 2 item sesuai Visual Mockup Gambar 2)
-  // ===========================================================================
-  Widget _buildRecentScansSection(DashboardData? dashboard) {
+  Widget _buildRecentScansSection() {
     final historyList = ref.watch(historyProvider);
-    // Riwayat lokal diprioritaskan karena menyimpan path foto asli perangkat.
-    // Jika lokal masih kosong, pakai data terbaru dari endpoint agregat.
-    final source = historyList.isNotEmpty
-        ? historyList
-        : (dashboard?.recentScans ?? const <HistoryItem>[]);
-    final recentScans = source.take(2).toList();
+    final recentScans = historyList.take(2).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -796,13 +630,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 
   // ===========================================================================
-  // 5. Daun Herbal Popular
+  // 4. Daun Herbal Popular
   // ===========================================================================
-  Widget _buildPopularHerbsSection(DashboardData? dashboard) {
-    // Data utama dari endpoint agregat; bila kosong/gagal, fallback ke
-    // GET /api/plants/popular lalu katalog seperti sebelumnya.
+  Widget _buildPopularHerbsSection() {
+    // Data diambil dari GET /api/plants/popular (diurutkan berdasarkan scan),
+    // dengan fallback katalog bila endpoint belum tersedia/kosong.
     final plantsAsync = ref.watch(popularPlantsProvider);
-    final dashboardPlants = dashboard?.popularPlants ?? const <HerbItem>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -872,20 +705,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         const SizedBox(height: 14),
 
         // Popular Cards dari backend (GET /api/plants)
-        _buildPopularHerbsContent(plantsAsync, dashboardPlants),
+        _buildPopularHerbsContent(plantsAsync),
       ],
     );
   }
 
-  Widget _buildPopularHerbsContent(
-    AsyncValue<List<HerbItem>> plantsAsync,
-    List<HerbItem> dashboardPlants,
-  ) {
-    final hasDashboardPlants = dashboardPlants.any((h) => h.isHerbal);
-    final isLoading = !hasDashboardPlants &&
-        plantsAsync.isLoading &&
-        !plantsAsync.hasValue;
-    if (isLoading) {
+  Widget _buildPopularHerbsContent(AsyncValue<List<HerbItem>> plantsAsync) {
+    if (plantsAsync.isLoading && !plantsAsync.hasValue) {
       return Row(
         children: [
           for (var i = 0; i < 2; i++) ...[
@@ -906,7 +732,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       );
     }
 
-    if (!hasDashboardPlants && plantsAsync.hasError && !plantsAsync.hasValue) {
+    if (plantsAsync.hasError && !plantsAsync.hasValue) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
@@ -934,12 +760,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       );
     }
 
-    final allHerbs = hasDashboardPlants
-        ? dashboardPlants.where((h) => h.isHerbal).toList()
-        : plantsAsync.maybeWhen(
-            data: (items) => items.where((h) => h.isHerbal).toList(),
-            orElse: () => <HerbItem>[],
-          );
+    final allHerbs = plantsAsync.maybeWhen(
+      data: (items) => items.where((h) => h.isHerbal).toList(),
+      orElse: () => <HerbItem>[],
+    );
     bool matchesCategory(HerbItem herb) =>
         _selectedCategory == 'Semua' ||
         herb.categories.contains(_selectedCategory);
@@ -1014,12 +838,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 
   // ===========================================================================
-  // 6. Artikel Pilihan
+  // 5. Artikel Pilihan
   // ===========================================================================
-  Widget _buildFeaturedArticlesSection(DashboardData? dashboard) {
+  Widget _buildFeaturedArticlesSection() {
     final articlesAsync = ref.watch(articlesProvider);
-    final dashboardArticles =
-        dashboard?.articleHighlights ?? const <ArticleItem>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1031,128 +853,107 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           ),
         ),
         const SizedBox(height: 12),
-        if (dashboardArticles.isNotEmpty)
-          _buildArticleCards(dashboardArticles)
-        else
-          articlesAsync.when(
-            loading: () => Column(
-              children: [
-                for (var i = 0; i < 2; i++) ...[
-                  if (i > 0) const SizedBox(height: 12),
-                  Container(
-                    height: 120,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F1),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+        articlesAsync.when(
+          loading: () => Column(
+            children: [
+              for (var i = 0; i < 2; i++) ...[
+                if (i > 0) const SizedBox(height: 12),
+                Container(
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F1),
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                ],
+                ),
+              ],
+            ],
+          ),
+          error: (error, stackTrace) => Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFECEFF2)),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'Gagal memuat artikel.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.mutedText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => ref.invalidate(articlesProvider),
+                  child: const Text('Coba lagi'),
+                ),
               ],
             ),
-            error: (error, stackTrace) => Container(
-              width: double.infinity,
-              padding:
-                  const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFECEFF2)),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    'Gagal memuat artikel.',
-                    textAlign: TextAlign.center,
+          ),
+          data: (articles) {
+            if (articles.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFECEFF2)),
+                ),
+                child: Center(
+                  child: Text(
+                    'Belum ada artikel.',
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.mutedText,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => ref.invalidate(articlesProvider),
-                    child: const Text('Coba lagi'),
+                ),
+              );
+            }
+
+            final featured = articles.firstWhere(
+              (article) => article.isFeatured,
+              orElse: () => articles.first,
+            );
+            final rest = articles
+                .where((article) => article.id != featured.id)
+                .take(1)
+                .toList();
+            final shown = [featured, ...rest];
+
+            return Column(
+              children: [
+                for (var i = 0; i < shown.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  AppCard.type4(
+                    category: shown[i].category,
+                    timeAgo: shown[i].timeAgo,
+                    title: shown[i].title,
+                    authorName: shown[i].authorName,
+                    imageUrl: shown[i].imageUrl,
+                    isBookmarked: ref
+                        .watch(bookmarkProvider)
+                        .isArticleBookmarked(shown[i].id),
+                    onBookmarkTap: () => _toggleArticleBookmark(shown[i]),
+                    onTap: () {
+                      context.push(
+                        '/artikel/detail',
+                        extra: shown[i],
+                      );
+                    },
                   ),
                 ],
-              ),
-            ),
-            data: (articles) {
-              if (articles.isEmpty) {
-                return Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFECEFF2)),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'Belum ada artikel.',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.mutedText,
-                      ),
-                    ),
-                  ),
-                );
-              }
-              return _buildArticleCards(articles);
-            },
-          ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
-
-  Widget _buildArticleCards(List<ArticleItem> articles) {
-    final featured = articles.firstWhere(
-      (article) => article.isFeatured,
-      orElse: () => articles.first,
-    );
-    final rest = articles
-        .where((article) => article.id != featured.id)
-        .take(1)
-        .toList();
-    final shown = [featured, ...rest];
-    final bookmarks = ref.watch(bookmarkProvider);
-
-    return Column(
-      children: [
-        for (var i = 0; i < shown.length; i++) ...[
-          if (i > 0) const SizedBox(height: 12),
-          AppCard.type4(
-            category: shown[i].category,
-            timeAgo: shown[i].timeAgo,
-            title: shown[i].title,
-            authorName: shown[i].authorName,
-            imageUrl: shown[i].imageUrl,
-            isBookmarked: bookmarks.isArticleBookmarked(shown[i].id),
-            onBookmarkTap: () => _toggleArticleBookmark(shown[i]),
-            onTap: () {
-              context.push(
-                '/artikel/detail',
-                extra: shown[i],
-              );
-            },
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Model kecil untuk kartu statistik beranda.
-class _DashboardStat {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _DashboardStat({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
 }
 
 /// Botanical Pattern Painter for the Scan Banner Background
