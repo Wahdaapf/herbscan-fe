@@ -43,6 +43,47 @@ class HistoryItem {
     );
   }
 
+  /// Factory untuk data riwayat dari backend (`GET /api/scans`).
+  factory HistoryItem.fromScanJson(Map<String, dynamic> json) {
+    final timestamp =
+        DateTime.tryParse(json['created_at']?.toString() ?? '')?.toLocal() ??
+            DateTime.now();
+
+    int percent = 0;
+    if (json['confidence_percent'] is num) {
+      percent = (json['confidence_percent'] as num).round();
+    } else if (json['confidence'] is num) {
+      percent = ((json['confidence'] as num).toDouble() * 100).round();
+    }
+
+    final day = timestamp.day.toString().padLeft(2, '0');
+    final month = timestamp.month.toString().padLeft(2, '0');
+    final year = timestamp.year.toString();
+
+    final benefits = <String>[];
+    final rawBenefits = json['benefits'];
+    if (rawBenefits is List) {
+      for (final benefit in rawBenefits) {
+        final name = benefit is Map
+            ? benefit['name']?.toString().trim() ?? ''
+            : benefit.toString().trim();
+        if (name.isNotEmpty) benefits.add(name);
+      }
+    }
+
+    return HistoryItem(
+      id: json['id']?.toString() ?? '',
+      plantName: json['plant_name']?.toString() ?? '',
+      latinName: json['latin_name']?.toString() ?? '-',
+      accuracy: '$percent%',
+      date: '$day / $month / $year',
+      timestamp: timestamp,
+      imageUrl: json['image_url']?.toString(),
+      benefits: benefits,
+      description: json['description']?.toString(),
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,

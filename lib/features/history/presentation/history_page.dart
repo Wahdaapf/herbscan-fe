@@ -20,7 +20,11 @@ class HistoryPage extends ConsumerWidget {
     this.showBottomBar = true,
   });
 
-  void _showDetailBottomSheet(BuildContext context, HistoryItem item) {
+  void _showDetailBottomSheet(
+    BuildContext context,
+    WidgetRef ref,
+    HistoryItem item,
+  ) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -224,6 +228,35 @@ class HistoryPage extends ConsumerWidget {
               ],
 
               // 4. Tombol Aksi
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final confirmed = await _confirmDelete(
+                      ctx,
+                      'Riwayat scan "${item.plantName}" akan dihapus permanen.',
+                    );
+                    if (!confirmed) return;
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    await ref
+                        .read(historyProvider.notifier)
+                        .removeHistoryItem(item.id);
+                  },
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Color(0xFFB91C1C),
+                    size: 20,
+                  ),
+                  label: Text(
+                    'Hapus Riwayat Ini',
+                    style: AppTypography.button.copyWith(
+                      color: const Color(0xFFB91C1C),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
@@ -308,6 +341,30 @@ class HistoryPage extends ConsumerWidget {
     );
   }
 
+  Future<bool> _confirmDelete(BuildContext context, String message) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Riwayat?'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Hapus',
+              style: TextStyle(color: Color(0xFFB91C1C)),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final historyList = ref.watch(historyProvider);
@@ -357,6 +414,28 @@ class HistoryPage extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    if (historyList.isNotEmpty)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton(
+                          tooltip: 'Hapus semua riwayat',
+                          onPressed: () async {
+                            final confirmed = await _confirmDelete(
+                              context,
+                              'Seluruh riwayat scan akan dihapus permanen.',
+                            );
+                            if (!confirmed) return;
+                            await ref
+                                .read(historyProvider.notifier)
+                                .clearHistory();
+                          },
+                          icon: const Icon(
+                            Icons.delete_sweep_outlined,
+                            color: AppColors.bodyText,
+                            size: 24,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -367,32 +446,67 @@ class HistoryPage extends ConsumerWidget {
                 Expanded(
                   child: historyList.isEmpty
                       ? _buildEmptyState(context)
-                      : ListView.separated(
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: historyList.length + 1, // +1 untuk spacer bawah
-                          separatorBuilder: (context, index) {
-                            if (index == historyList.length - 1) {
-                              return const SizedBox.shrink();
-                            }
-                            return const SizedBox(height: 12);
-                          },
-                          itemBuilder: (context, index) {
-                            // Spacer terbawah agar kartu paling akhir tidak tertutup floating bottom bar
-                            if (index == historyList.length) {
-                              return const SizedBox(height: 120);
-                            }
+                      : RefreshIndicator(
+                          onRefresh: () => ref
+                              .read(historyProvider.notifier)
+                              .syncFromServer(),
+                          child: ListView.separated(
+                            physics: const AlwaysScrollableScrollPhysics(
+                              parent: BouncingScrollPhysics(),
+                            ),
+                            itemCount: historyList.length + 1, // +1 untuk spacer bawah
+                            separatorBuilder: (context, index) {
+                              if (index == historyList.length - 1) {
+                                return const SizedBox.shrink();
+                              }
+                              return const SizedBox(height: 12);
+                            },
+                            itemBuilder: (context, index) {
+                              // Spacer terbawah agar kartu paling akhir tidak tertutup floating bottom bar
+                              if (index == historyList.length) {
+                                return const SizedBox(height: 120);
+                              }
 
-                            final item = historyList[index];
-                            return AppCard.type6(
-                              title: item.plantName,
-                              subtitle: item.latinName,
-                              accuracy: item.accuracy,
-                              date: item.date,
-                              imagePath: item.imagePath,
-                              imageUrl: item.imageUrl,
-                              onTap: () => _showDetailBottomSheet(context, item),
-                            );
-                          },
+                              final item = historyList[index];
+                              return Dismissible(
+                                key: ValueKey(item.id),
+                                direction: DismissDirection.endToStart,
+                                background: Container(
+                                  alignment: Alignment.centerRight,
+                                  padding: const EdgeInsets.only(right: 24),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFDC2626),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: Colors.white,
+                                    size: 26,
+                                  ),
+                                ),
+                                confirmDismiss: (_) => _confirmDelete(
+                                  context,
+                                  'Riwayat scan "${item.plantName}" akan dihapus permanen.',
+                                ),
+                                onDismissed: (_) => ref
+                                    .read(historyProvider.notifier)
+                                    .removeHistoryItem(item.id),
+                                child: AppCard.type6(
+                                  title: item.plantName,
+                                  subtitle: item.latinName,
+                                  accuracy: item.accuracy,
+                                  date: item.date,
+                                  imagePath: item.imagePath,
+                                  imageUrl: item.imageUrl,
+                                  onTap: () => _showDetailBottomSheet(
+                                    context,
+                                    ref,
+                                    item,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
                 ),
               ],
