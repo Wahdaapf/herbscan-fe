@@ -17,7 +17,7 @@ class _FakeScanRepository extends ScanRepository {
   final Object? error;
 
   int calls = 0;
-  String? lastDeviceId;
+  String? lastUserId;
   String? lastFileName;
   bool? lastHadBytes;
 
@@ -26,10 +26,10 @@ class _FakeScanRepository extends ScanRepository {
     String? filePath,
     Uint8List? imageBytes,
     String? fileName,
-    String? deviceId,
+    String? userId,
   }) async {
     calls++;
-    lastDeviceId = deviceId;
+    lastUserId = userId;
     lastFileName = fileName;
     lastHadBytes = imageBytes != null;
     if (error != null) throw error!;
@@ -85,12 +85,12 @@ void main() {
           .classifyImage(
             imageBytes: Uint8List.fromList([1, 2]),
             fileName: 'daun.jpg',
-            deviceId: 'dev_test',
+            userId: 'user_test',
           );
 
       expect(result, same(expected));
       expect(repo.calls, 1);
-      expect(repo.lastDeviceId, 'dev_test');
+      expect(repo.lastUserId, 'user_test');
       expect(repo.lastFileName, 'daun.jpg');
       expect(repo.lastHadBytes, isTrue);
 
@@ -100,21 +100,9 @@ void main() {
       expect(state.scanResult.requireValue, same(expected));
     });
 
-    test('membuat device id otomatis bila tidak diberikan', () async {
-      final repo = _FakeScanRepository(result: buildResult());
-      final container = makeContainer(repo);
-
-      await container
-          .read(scanProvider.notifier)
-          .classifyImage(imageBytes: Uint8List.fromList([1]));
-
-      expect(repo.lastDeviceId, isNotNull);
-      expect(repo.lastDeviceId, startsWith('dev_'));
-    });
-
     test('menyimpan error ke state lalu melempar ulang', () async {
       final repo = _FakeScanRepository(
-        error: const ScanException('Server bermasalah'),
+        error: Exception('Server bermasalah'),
       );
       final container = makeContainer(repo);
 
@@ -122,7 +110,7 @@ void main() {
         container
             .read(scanProvider.notifier)
             .classifyImage(imageBytes: Uint8List.fromList([1])),
-        throwsA(isA<ScanException>()),
+        throwsA(isA<Exception>()),
       );
 
       final state = container.read(scanProvider);

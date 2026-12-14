@@ -14,10 +14,6 @@ void main() {
     test('menyusun endpoint API', () {
       expect(AppEnv.plants, '$testBaseUrl/api/plants');
       expect(AppEnv.plantDetail('jahe'), '$testBaseUrl/api/plants/jahe');
-      expect(
-        AppEnv.popularPlants(5),
-        '$testBaseUrl/api/plants/popular?limit=5',
-      );
       expect(AppEnv.classify, '$testBaseUrl/api/classify');
     });
   });

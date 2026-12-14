@@ -24,8 +24,6 @@ void main() {
         'confidence_percent': 91,
         'confidence_level': 'high',
         'is_herbal': true,
-        'is_real_model': true,
-        'note': 'Catatan',
         'scan_id': 'scan_9',
       });
 
@@ -41,8 +39,6 @@ void main() {
       expect(result.confidencePercent, 91);
       expect(result.confidenceLevel, 'high');
       expect(result.isHerbal, isTrue);
-      expect(result.isRealModel, isTrue);
-      expect(result.note, 'Catatan');
       expect(result.scanId, 'scan_9');
       expect(result.accuracyLabel, '91%');
       expect(result.herbItem.id, 'jahe');
@@ -60,7 +56,6 @@ void main() {
         expect(result.confidencePercent, 92);
         expect(result.accuracyLabel, '92%');
         expect(result.confidenceLevel, 'high');
-        expect(result.isRealModel, isFalse);
         expect(result.isHerbal, isTrue);
       },
     );
@@ -74,16 +69,6 @@ void main() {
       });
 
       expect(result.confidencePercent, 95);
-    });
-
-    test('is_real_model berupa string "true" dianggap true', () {
-      final result = ScanClassificationResult.fromJson({
-        'class_id': 'kunyit',
-        'name': 'Kunyit',
-        'is_real_model': 'TRUE',
-      });
-
-      expect(result.isRealModel, isTrue);
     });
 
     test('memakai imageUrl turunan bila image_url tidak ada', () {

@@ -449,7 +449,7 @@ class HistoryPage extends ConsumerWidget {
                       : RefreshIndicator(
                           onRefresh: () => ref
                               .read(historyProvider.notifier)
-                              .syncFromServer(),
+                              .reloadHistory(),
                           child: ListView.separated(
                             physics: const AlwaysScrollableScrollPhysics(
                               parent: BouncingScrollPhysics(),

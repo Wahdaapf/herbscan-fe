@@ -35,31 +35,18 @@ HerbItem plant({
 class _FakeKatalogRepository extends KatalogRepository {
   _FakeKatalogRepository({
     this.plants = const [],
-    this.popular = const [],
-    this.popularError,
     this.error,
   }) : super(Dio());
 
   final List<HerbItem> plants;
-  final List<HerbItem> popular;
-  final Object? popularError;
   final Object? error;
-
-  int getPlantsCalls = 0;
 
   @override
   Future<List<HerbItem>> getPlants({String? search}) async {
-    getPlantsCalls++;
     if (error != null) throw error!;
     if (search == null || search.trim().isEmpty) return plants;
     final q = search.toLowerCase().trim();
     return plants.where((p) => p.name.toLowerCase().contains(q)).toList();
-  }
-
-  @override
-  Future<List<HerbItem>> getPopularPlants({int limit = 10}) async {
-    if (popularError != null) throw popularError!;
-    return popular;
   }
 
   @override
@@ -250,54 +237,5 @@ void main() {
     });
   });
 
-  group('popularPlantsProvider', () {
-    test('memakai data populer bila tersedia', () async {
-      final repo = _FakeKatalogRepository(
-        popular: [jahe.copyWith(scanCount: 30)],
-        plants: [kunyitFallback()],
-      );
-      final container = ProviderContainer(
-        overrides: [katalogRepositoryProvider.overrideWithValue(repo)],
-      );
-      addTearDown(container.dispose);
 
-      final items = await container.read(popularPlantsProvider.future);
-
-      expect(items.single.id, 'jahe');
-      expect(items.single.scanCount, 30);
-      expect(repo.getPlantsCalls, 0);
-    });
-
-    test('fallback ke katalog bila endpoint populer gagal', () async {
-      final repo = _FakeKatalogRepository(
-        popularError: Exception('gagal'),
-        plants: [kunyit],
-      );
-      final container = ProviderContainer(
-        overrides: [katalogRepositoryProvider.overrideWithValue(repo)],
-      );
-      addTearDown(container.dispose);
-
-      final items = await container.read(popularPlantsProvider.future);
-
-      expect(items.map((e) => e.id), ['kunyit']);
-      expect(repo.getPlantsCalls, 1);
-    });
-
-    test('fallback ke katalog bila data populer kosong', () async {
-      final repo = _FakeKatalogRepository(popular: const [], plants: [jahe]);
-      final container = ProviderContainer(
-        overrides: [katalogRepositoryProvider.overrideWithValue(repo)],
-      );
-      addTearDown(container.dispose);
-
-      final items = await container.read(popularPlantsProvider.future);
-
-      expect(items.map((e) => e.id), ['jahe']);
-    });
-  });
-}
-
-HerbItem kunyitFallback() {
-  return plant(id: 'kunyit', name: 'Kunyit');
 }

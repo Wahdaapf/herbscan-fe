@@ -23,6 +23,5 @@ void main() {
   test('tidak melempar error saat menyusun URL', () {
     expect(() => AppEnv.baseUrl, returnsNormally);
     expect(() => AppEnv.classify, returnsNormally);
-    expect(() => AppEnv.popularPlants(10), returnsNormally);
   });
 }

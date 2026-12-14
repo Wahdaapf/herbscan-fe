@@ -5,7 +5,7 @@ import '../helpers/test_helpers.dart';
 
 void main() {
   group('ArticleItem.fromJson', () {
-    test('memparsing payload snake_case dari backend', () {
+    test('memparsing payload artikel dari backend', () {
       final item = ArticleItem.fromJson({
         'id': 7,
         'title': 'Manfaat Jahe',
@@ -16,7 +16,7 @@ void main() {
         'image_url': 'http://cdn.test/jahe.jpg',
         'time_ago': '2 Jam Lalu',
         'isBookmarked': true,
-        'is_featured': true,
+        'isFeatured': true,
         'content': 'Isi lengkap artikel',
         'source_url': 'https://contoh.test/jahe',
         'source_name': 'Contoh',

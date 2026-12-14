@@ -155,7 +155,7 @@ Map<String, dynamic> articleJson({
     'author_name': authorName,
     'image_url': ?imageUrl,
     'isBookmarked': isBookmarked,
-    'is_featured': isFeatured,
+    'isFeatured': isFeatured,
     'content': ?content,
     'source_url': ?sourceUrl,
     'source_name': ?sourceName,

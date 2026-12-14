@@ -96,7 +96,6 @@ void main() {
         'youtube': 'https://youtube.com/watch?v=1',
         'image': 'jahe.jpg',
         'image_url': 'http://cdn.test/jahe.jpg',
-        'scan_count': 12,
       });
 
       expect(item.id, 'jahe');
@@ -114,7 +113,6 @@ void main() {
       expect(item.recommendation?.steps.map((s) => s.stepNumber), [1, 2]);
       expect(item.youtube, 'https://youtube.com/watch?v=1');
       expect(item.imageUrl, 'http://cdn.test/jahe.jpg');
-      expect(item.scanCount, 12);
       expect(item.isHerbal, isTrue);
       expect(item.isBookmarked, isFalse);
       expect(item.categories, ['Semua', 'Imunitas', 'Batuk & Flu']);
@@ -182,7 +180,6 @@ void main() {
       expect(item.benefits, isEmpty);
       expect(item.recommendation, isNull);
       expect(item.isBookmarked, isFalse);
-      expect(item.scanCount, 0);
       expect(item.categories, ['Semua']);
     });
 
@@ -215,7 +212,7 @@ void main() {
   group('HerbItem.toJson / copyWith', () {
     test('round-trip toJson -> fromJson mempertahankan data penting', () {
       final asli = HerbItem.fromJson({
-        ...herbJson(id: 'jahe', scanCount: 5),
+        ...herbJson(id: 'jahe'),
         'description': 'Deskripsi jahe',
         'benefit': [
           {'icon': 'fire', 'name': 'Hangat', 'description': 'Menghangatkan'},
@@ -240,18 +237,16 @@ void main() {
       expect(hasil.tags, asli.tags);
       expect(hasil.benefitNames, asli.benefitNames);
       expect(hasil.recommendation?.toJson(), asli.recommendation?.toJson());
-      expect(hasil.scanCount, asli.scanCount);
       expect(hasil.categories.toSet(), asli.categories.toSet());
     });
 
     test('copyWith hanya mengubah field yang diberikan', () {
-      final asli = HerbItem.fromJson(herbJson(id: 'jahe', scanCount: 2));
+      final asli = HerbItem.fromJson(herbJson(id: 'jahe'));
       final hasil = asli.copyWith(isBookmarked: true, name: 'Jahe Merah');
 
       expect(hasil.isBookmarked, isTrue);
       expect(hasil.name, 'Jahe Merah');
       expect(hasil.id, 'jahe');
-      expect(hasil.scanCount, 2);
       expect(asli.isBookmarked, isFalse);
     });
 

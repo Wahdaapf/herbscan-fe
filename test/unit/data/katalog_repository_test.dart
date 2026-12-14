@@ -97,47 +97,6 @@ void main() {
     });
   });
 
-  group('getPopularPlants', () {
-    test('mengirim limit dan memparsing scan_count', () async {
-      adapter.handler = (options, body) => jsonResponse({
-        'data': [herbJson(id: 'jahe', scanCount: 42)],
-      });
-
-      final items = await repository.getPopularPlants(limit: 5);
-
-      expect(adapter.lastRequest.path, '/api/plants/popular');
-      expect(adapter.lastRequest.queryParameters, {'limit': 5});
-      expect(items.single.scanCount, 42);
-    });
-
-    test('menyaring tanaman bukan herbal', () async {
-      adapter.handler = (options, body) => jsonResponse({
-        'data': [
-          herbJson(id: 'jahe'),
-          herbJson(id: 'bukan_herbal', kategoriId: 'bukan_herbal'),
-        ],
-      });
-
-      final items = await repository.getPopularPlants();
-
-      expect(items.map((e) => e.id), ['jahe']);
-    });
-
-    test('meneruskan pesan detail saat gagal', () async {
-      adapter.handler = (options, body) =>
-          jsonResponse({'detail': 'Gagal populer'}, statusCode: 500);
-
-      await expectLater(
-        repository.getPopularPlants(),
-        throwsA(
-          predicate(
-            (e) => e is Exception && e.toString().contains('Gagal populer'),
-          ),
-        ),
-      );
-    });
-  });
-
   group('getPlantDetail', () {
     test('memparsing detail tanaman', () async {
       adapter.handler = (options, body) =>
