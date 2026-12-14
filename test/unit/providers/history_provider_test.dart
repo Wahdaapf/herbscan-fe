@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:herbscan/features/history/data/scan_history_repository.dart';
@@ -56,6 +57,11 @@ HistoryItem item(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // Bungkam log debugPrint yang memang sengaja dipicu oleh skenario error.
+  final originalDebugPrint = debugPrint;
+  setUp(() => debugPrint = (String? message, {int? wrapWidth}) {});
+  tearDown(() => debugPrint = originalDebugPrint);
 
   ProviderContainer makeContainer(ScanHistoryRepository repo) {
     final container = ProviderContainer(

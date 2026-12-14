@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:herbscan/features/katalog/data/katalog_repository.dart';
@@ -72,6 +73,11 @@ class _FakeKatalogRepository extends KatalogRepository {
 
 void main() {
   setUpAll(initTestEnv);
+
+  // Bungkam log debugPrint yang memang sengaja dipicu oleh skenario error.
+  final originalDebugPrint = debugPrint;
+  setUp(() => debugPrint = (String? message, {int? wrapWidth}) {});
+  tearDown(() => debugPrint = originalDebugPrint);
 
   final jahe = plant(
     id: 'jahe',
