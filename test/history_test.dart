@@ -1,11 +1,31 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:herbscan/features/history/data/scan_history_repository.dart';
 import 'package:herbscan/features/history/models/history_item.dart';
 import 'package:herbscan/features/history/providers/history_provider.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Repository palsu agar test tidak memanggil jaringan sungguhan saat
+/// `syncFromServer` berjalan di latar belakang.
+class _FakeScanHistoryRepository extends ScanHistoryRepository {
+  _FakeScanHistoryRepository() : super(Dio());
+
+  @override
+  Future<List<HistoryItem>> fetchScans({
+    required String deviceId,
+    int limit = 50,
+  }) async => const [];
+
+  @override
+  Future<void> deleteScan(String scanId, {required String deviceId}) async {}
+
+  @override
+  Future<void> deleteAll({required String deviceId}) async {}
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -86,11 +106,18 @@ void main() {
         ),
       ];
       SharedPreferences.setMockInitialValues({
-        'scan_history_items':
-            jsonEncode(stored.map((item) => item.toJson()).toList()),
+        'scan_history_items': jsonEncode(
+          stored.map((item) => item.toJson()).toList(),
+        ),
       });
 
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [
+          scanHistoryRepositoryProvider.overrideWithValue(
+            _FakeScanHistoryRepository(),
+          ),
+        ],
+      );
       addTearDown(container.dispose);
 
       final notifier = container.read(historyProvider.notifier);

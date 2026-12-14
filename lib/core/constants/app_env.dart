@@ -5,10 +5,19 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 class AppEnv {
   AppEnv._();
 
+  static const String _defaultBaseUrl = 'http://127.0.0.1:8000';
+
   /// Mengambil BASE_URL dari .env dengan fallback default ke http://127.0.0.1:8000
   /// Otomatis memetakan 127.0.0.1 / localhost ke 10.0.2.2 jika dijalankan di Android Emulator
+  ///
+  /// Bila `.env` gagal dimuat (mis. asset tidak ter-bundle) `dotenv.env` akan
+  /// melempar `NotInitializedError`. Getter ini sengaja memakai fallback agar
+  /// `dioProvider` tidak masuk ke error state permanen.
   static String get baseUrl {
-    String url = dotenv.env['BASE_URL'] ?? 'http://127.0.0.1:8000';
+    final fromEnv = dotenv.isInitialized ? dotenv.env['BASE_URL'] : null;
+    String url = (fromEnv != null && fromEnv.trim().isNotEmpty)
+        ? fromEnv.trim()
+        : _defaultBaseUrl;
     if (!kIsWeb && Platform.isAndroid) {
       if (url.contains('127.0.0.1')) {
         url = url.replaceAll('127.0.0.1', '10.0.2.2');
